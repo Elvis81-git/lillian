@@ -1,0 +1,1963 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#2563EB" />
+<title>文書處理學科題庫練習 (111–114學年度)</title>
+<style>
+  :root {
+    --bg: #F4F6FA;
+    --surface: #FFFFFF;
+    --surface-2: #F1F5F9;
+    --border: #E2E8F0;
+    --text: #0F172A;
+    --text-2: #475569;
+    --text-3: #64748B;
+    --primary: #2563EB;
+    --primary-hover: #1D4ED8;
+    --primary-soft: #EFF6FF;
+    --primary-border: #BFDBFE;
+    --correct: #059669;
+    --correct-bg: #ECFDF5;
+    --correct-border: #6EE7B7;
+    --wrong: #DC2626;
+    --wrong-bg: #FEF2F2;
+    --wrong-border: #FCA5A5;
+    --warn: #D97706;
+    --warn-bg: #FFFBEB;
+    --warn-border: #FCD34D;
+    --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+    --shadow-lg: 0 10px 30px rgba(15, 23, 42, 0.14);
+    --radius: 16px;
+    --radius-sm: 12px;
+    --font-scale: 1;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  [data-theme="dark"] {
+    --bg: #0B1120;
+    --surface: #1E293B;
+    --surface-2: #162032;
+    --border: #334155;
+    --text: #F1F5F9;
+    --text-2: #CBD5E1;
+    --text-3: #94A3B8;
+    --primary: #3B82F6;
+    --primary-hover: #60A5FA;
+    --primary-soft: rgba(59, 130, 246, 0.16);
+    --primary-border: rgba(96, 165, 250, 0.45);
+    --correct: #34D399;
+    --correct-bg: rgba(16, 185, 129, 0.16);
+    --correct-border: rgba(52, 211, 153, 0.5);
+    --wrong: #F87171;
+    --wrong-bg: rgba(239, 68, 68, 0.16);
+    --wrong-border: rgba(248, 113, 113, 0.5);
+    --warn: #FBBF24;
+    --warn-bg: rgba(245, 158, 11, 0.15);
+    --warn-border: rgba(251, 191, 36, 0.45);
+    --shadow: 0 2px 12px rgba(0, 0, 0, 0.28);
+    --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.48);
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+    line-height: 1.5;
+    min-height: 100%;
+    touch-action: manipulation;
+  }
+
+  button, input {
+    font-family: inherit;
+    color: inherit;
+  }
+
+  button {
+    cursor: pointer;
+    border: none;
+    background: none;
+  }
+
+  .app {
+    max-width: 680px;
+    margin: 0 auto;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .screen {
+    display: none;
+    flex-direction: column;
+    flex: 1;
+  }
+  .screen.active {
+    display: flex;
+  }
+
+  /* Header */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: calc(10px + var(--safe-top)) 14px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .brand {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .brand-title {
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: -0.2px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .brand-sub {
+    font-size: 12px;
+    color: var(--text-3);
+  }
+
+  .icon-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .icon-btn {
+    height: 36px;
+    min-width: 36px;
+    padding: 0 10px;
+    border-radius: 10px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text-2);
+    font-size: 13px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    transition: transform 0.12s, background 0.15s;
+  }
+  .icon-btn:active { transform: scale(0.95); }
+  .icon-btn.active-star {
+    background: var(--warn-bg);
+    border-color: var(--warn-border);
+    color: var(--warn);
+  }
+
+  .content {
+    padding: 14px 14px calc(24px + var(--safe-bottom));
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    flex: 1;
+  }
+
+  /* Cards */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    box-shadow: var(--shadow);
+  }
+
+  .section-title {
+    font-size: 15px;
+    font-weight: 800;
+    margin: 0 0 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .section-title small {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-3);
+  }
+
+  /* Stats Grid */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .stat-box {
+    background: var(--surface-2);
+    border-radius: var(--radius-sm);
+    padding: 10px 8px;
+    text-align: center;
+  }
+  .stat-num {
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--primary);
+    line-height: 1.2;
+  }
+  .stat-num.green { color: var(--correct); }
+  .stat-num.red { color: var(--wrong); }
+  .stat-label {
+    font-size: 11px;
+    color: var(--text-3);
+    margin-top: 2px;
+    font-weight: 600;
+  }
+
+  /* Segmented Control */
+  .seg-control {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 4px;
+    gap: 4px;
+  }
+  .seg-btn {
+    padding: 10px 8px;
+    border-radius: 9px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-2);
+    transition: all 0.16s;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+  }
+  .seg-btn span.desc {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text-3);
+  }
+  .seg-btn.active {
+    background: var(--surface);
+    color: var(--primary);
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.1);
+  }
+  .seg-btn.active span.desc {
+    color: var(--text-2);
+  }
+
+  /* Toggle row */
+  .toggles-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .toggle-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 11px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 600;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text-2);
+    transition: all 0.15s;
+  }
+  .toggle-chip.on {
+    background: var(--primary-soft);
+    border-color: var(--primary-border);
+    color: var(--primary);
+  }
+  .toggle-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 2px solid currentColor;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 9px;
+  }
+  .toggle-chip.on .toggle-dot {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+  }
+
+  /* Year Grid */
+  .year-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+  .year-card {
+    background: var(--surface-2);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 12px;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    transition: transform 0.12s, border-color 0.15s, background 0.15s;
+  }
+  .year-card:active { transform: scale(0.97); }
+  .year-card:hover {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+  }
+  .year-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+  .year-num {
+    font-size: 19px;
+    font-weight: 800;
+    color: var(--text);
+  }
+  .year-badge {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--text-2);
+    border: 1px solid var(--border);
+  }
+  .year-meta {
+    font-size: 12px;
+    color: var(--text-3);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .year-best {
+    font-weight: 700;
+    color: var(--correct);
+  }
+
+  /* Year filter pills for Random */
+  .pill-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .year-pill {
+    flex: 1;
+    min-width: 64px;
+    padding: 8px 6px;
+    border-radius: 10px;
+    border: 1.5px solid var(--border);
+    background: var(--surface-2);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-2);
+    text-align: center;
+    transition: all 0.15s;
+  }
+  .year-pill.selected {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+  }
+
+  .random-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 9px;
+  }
+  .btn-primary, .btn-secondary, .btn-outline {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border-radius: 12px;
+    font-size: 14.5px;
+    font-weight: 700;
+    padding: 13px 14px;
+    transition: transform 0.12s, background 0.15s, opacity 0.15s;
+  }
+  .btn-primary:active, .btn-secondary:active, .btn-outline:active { transform: scale(0.97); }
+  .btn-primary {
+    background: var(--primary);
+    color: #fff;
+  }
+  .btn-primary:hover { background: var(--primary-hover); }
+  .btn-secondary {
+    background: var(--primary-soft);
+    color: var(--primary);
+    border: 1px solid var(--primary-border);
+  }
+  .btn-outline {
+    background: var(--surface);
+    color: var(--text);
+    border: 1.5px solid var(--border);
+  }
+  .btn-full { width: 100%; }
+  .btn-disabled {
+    opacity: 0.45;
+    pointer-events: none;
+  }
+
+  /* Quick Review List */
+  .review-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .action-row {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 13px 14px;
+    border-radius: 13px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    text-align: left;
+    transition: transform 0.12s, border-color 0.15s;
+  }
+  .action-row:active { transform: scale(0.985); }
+  .action-row-left {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+  }
+  .action-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+  .action-icon.red { background: var(--wrong-bg); }
+  .action-icon.amber { background: var(--warn-bg); }
+  .action-icon.blue { background: var(--primary-soft); }
+  .action-title {
+    font-size: 14.5px;
+    font-weight: 700;
+  }
+  .action-sub {
+    font-size: 12px;
+    color: var(--text-3);
+  }
+  .count-badge {
+    font-size: 13px;
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text-2);
+  }
+
+  /* Quiz Screen */
+  .progress-track {
+    height: 4px;
+    background: var(--surface-2);
+    width: 100%;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--primary);
+    width: 0%;
+    transition: width 0.25s ease;
+  }
+
+  .quiz-body {
+    padding: 14px 14px calc(92px + var(--safe-bottom));
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .q-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .q-tags {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .tag {
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--primary-soft);
+    color: var(--primary);
+  }
+  .tag.muted {
+    background: var(--surface-2);
+    color: var(--text-2);
+  }
+  .tag.wrong-tag {
+    background: var(--wrong-bg);
+    color: var(--wrong);
+  }
+
+  .q-text {
+    font-size: calc(17.5px * var(--font-scale));
+    font-weight: 700;
+    line-height: 1.65;
+    margin: 4px 0 0;
+    word-break: break-word;
+  }
+  .q-text u {
+    text-decoration: underline;
+    text-decoration-thickness: 2.5px;
+    text-underline-offset: 4px;
+    text-decoration-color: var(--wrong);
+    color: var(--wrong);
+    font-weight: 800;
+  }
+  .q-text sub, .opt-text sub { font-size: 0.72em; vertical-align: sub; }
+  .q-text sup, .opt-text sup { font-size: 0.72em; vertical-align: super; }
+
+  .options-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .opt-btn {
+    width: 100%;
+    min-height: 58px;
+    padding: 13px 14px;
+    border-radius: 14px;
+    background: var(--surface);
+    border: 2px solid var(--border);
+    box-shadow: var(--shadow);
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    text-align: left;
+    transition: transform 0.1s, border-color 0.15s, background 0.15s;
+  }
+  .opt-btn:active { transform: scale(0.985); }
+  .opt-letter {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--surface-2);
+    border: 1.5px solid var(--border);
+    color: var(--text-2);
+    font-size: 14px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .opt-text {
+    font-size: calc(15.5px * var(--font-scale));
+    font-weight: 500;
+    line-height: 1.55;
+    flex: 1;
+    word-break: break-word;
+    padding-top: 2px;
+  }
+
+  .opt-btn.selected {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+  }
+  .opt-btn.selected .opt-letter {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+  }
+
+  .opt-btn.correct {
+    border-color: var(--correct);
+    background: var(--correct-bg);
+  }
+  .opt-btn.correct .opt-letter {
+    background: var(--correct);
+    border-color: var(--correct);
+    color: #fff;
+  }
+
+  .opt-btn.wrong {
+    border-color: var(--wrong);
+    background: var(--wrong-bg);
+  }
+  .opt-btn.wrong .opt-letter {
+    background: var(--wrong);
+    border-color: var(--wrong);
+    color: #fff;
+  }
+
+  .feedback-banner {
+    border-radius: 13px;
+    padding: 12px 14px;
+    font-size: 14.5px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    animation: fadeUp 0.18s ease;
+  }
+  .feedback-banner.ok {
+    background: var(--correct-bg);
+    border: 1px solid var(--correct-border);
+    color: var(--correct);
+  }
+  .feedback-banner.bad {
+    background: var(--wrong-bg);
+    border: 1px solid var(--wrong-border);
+    color: var(--wrong);
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Bottom Sticky Bar */
+  .bottom-bar {
+    position: fixed;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: 0;
+    width: 100%;
+    max-width: 680px;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    padding: 10px 14px calc(10px + var(--safe-bottom));
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 10px;
+    z-index: 30;
+  }
+  .nav-btn {
+    padding: 12px 10px;
+    border-radius: 12px;
+    font-size: 14.5px;
+    font-weight: 700;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+  }
+  .nav-btn:active { transform: scale(0.97); }
+  .nav-btn.primary {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+  }
+  .nav-btn.submit {
+    background: var(--correct);
+    border-color: var(--correct);
+    color: #fff;
+    padding: 12px 16px;
+  }
+  .nav-btn:disabled {
+    opacity: 0.38;
+    pointer-events: none;
+  }
+
+  /* Drawer / Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    z-index: 50;
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  .modal-backdrop.open {
+    display: flex;
+  }
+  .sheet {
+    width: 100%;
+    max-width: 680px;
+    max-height: 78dvh;
+    background: var(--surface);
+    border-radius: 20px 20px 0 0;
+    padding: 16px 16px calc(20px + var(--safe-bottom));
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    box-shadow: var(--shadow-lg);
+    animation: slideUp 0.2s ease;
+  }
+  @keyframes slideUp {
+    from { transform: translateY(40px); opacity: 0.4; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+  .sheet-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .sheet-title {
+    font-size: 16px;
+    font-weight: 800;
+  }
+  .sheet-legend {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    font-size: 12px;
+    color: var(--text-3);
+  }
+  .legend-dot {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    margin-right: 4px;
+    vertical-align: middle;
+  }
+  .q-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(46px, 1fr));
+    gap: 8px;
+    overflow-y: auto;
+    padding: 2px 2px 6px;
+  }
+  .q-dot {
+    height: 42px;
+    border-radius: 10px;
+    border: 1.5px solid var(--border);
+    background: var(--surface-2);
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--text-2);
+    position: relative;
+  }
+  .q-dot.current {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 2px var(--primary-border);
+  }
+  .q-dot.answered {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+  }
+  .q-dot.ok {
+    background: var(--correct);
+    border-color: var(--correct);
+    color: #fff;
+  }
+  .q-dot.bad {
+    background: var(--wrong);
+    border-color: var(--wrong);
+    color: #fff;
+  }
+  .q-dot .star-mini {
+    position: absolute;
+    top: -4px;
+    right: -3px;
+    font-size: 11px;
+  }
+
+  /* Result Screen */
+  .score-hero {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 20px 16px;
+    gap: 10px;
+  }
+  .score-ring {
+    width: 132px;
+    height: 132px;
+    border-radius: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: conic-gradient(var(--primary) calc(var(--pct) * 1%), var(--surface-2) 0);
+    position: relative;
+  }
+  .score-ring::before {
+    content: "";
+    position: absolute;
+    inset: 11px;
+    border-radius: 50%;
+    background: var(--surface);
+  }
+  .score-ring-inner {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .score-val {
+    font-size: 34px;
+    font-weight: 900;
+    line-height: 1.05;
+  }
+  .score-unit {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-3);
+  }
+
+  .filter-tabs {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+  }
+  .filter-tab {
+    padding: 7px 12px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text-2);
+    white-space: nowrap;
+  }
+  .filter-tab.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+  }
+
+  .review-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .review-card.ok { border-left-color: var(--correct); }
+  .review-card.bad { border-left-color: var(--wrong); }
+  .review-opts {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    font-size: calc(14px * var(--font-scale));
+  }
+  .review-opt {
+    padding: 6px 10px;
+    border-radius: 8px;
+    color: var(--text-2);
+  }
+  .review-opt.is-correct {
+    background: var(--correct-bg);
+    color: var(--correct);
+    font-weight: 700;
+  }
+  .review-opt.is-user-wrong {
+    background: var(--wrong-bg);
+    color: var(--wrong);
+    font-weight: 700;
+    text-decoration: line-through;
+  }
+
+  /* Browse Screen */
+  .search-input {
+    width: 100%;
+    padding: 11px 14px;
+    border-radius: 12px;
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    font-size: 15px;
+    outline: none;
+  }
+  .search-input:focus {
+    border-color: var(--primary);
+  }
+
+  .swipe-hint {
+    text-align: center;
+    font-size: 12px;
+    color: var(--text-3);
+    margin-top: -4px;
+  }
+
+  .footer-note {
+    text-align: center;
+    font-size: 12px;
+    color: var(--text-3);
+    padding: 6px 0 12px;
+  }
+  .danger-link {
+    color: var(--wrong);
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: underline;
+    padding: 4px 8px;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ==================== HOME SCREEN ==================== -->
+  <section id="screen-home" class="screen active">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-title">📘 文書處理 學科練習</div>
+        <div class="brand-sub">111–114 學年度商業類技藝競賽（共 200 題）</div>
+      </div>
+      <div class="icon-actions">
+        <button class="icon-btn" id="btn-font" title="調整字體大小">A±</button>
+        <button class="icon-btn" id="btn-theme" title="切換深色模式">🌙</button>
+      </div>
+    </header>
+
+    <main class="content">
+      <!-- Stats -->
+      <div class="card">
+        <div class="section-title">
+          <span>📊 學習紀錄</span>
+          <button class="danger-link" id="btn-reset-stats">重設紀錄</button>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-num" id="stat-total">0</div>
+            <div class="stat-label">累計作答題數</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num green" id="stat-acc">—</div>
+            <div class="stat-label">平均正確率</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num red" id="stat-wrong">0</div>
+            <div class="stat-label">待複習錯題</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Answering Mode & Options -->
+      <div class="card">
+        <div class="section-title">
+          <span>⚙️ 作答設定</span>
+        </div>
+        <div class="seg-control">
+          <button class="seg-btn active" data-mode="instant" id="mode-instant">
+            <span>⚡ 即時練習</span>
+            <span class="desc">選完馬上顯示答案</span>
+          </button>
+          <button class="seg-btn" data-mode="exam" id="mode-exam">
+            <span>📝 模擬測驗</span>
+            <span class="desc">作答完統一交卷計分</span>
+          </button>
+        </div>
+        <div class="toggles-row">
+          <button class="toggle-chip" id="toggle-shuffle-q">
+            <span class="toggle-dot"></span>年度題目隨機排
+          </button>
+          <button class="toggle-chip" id="toggle-shuffle-opt">
+            <span class="toggle-dot"></span>選項順序隨機
+          </button>
+          <button class="toggle-chip" id="toggle-auto-next">
+            <span class="toggle-dot"></span>答對自動下一題
+          </button>
+        </div>
+      </div>
+
+      <!-- By Year -->
+      <div class="card">
+        <div class="section-title">
+          <span>📅 依年度出題</span>
+          <small>每年度 50 題・滿分 100 分</small>
+        </div>
+        <div class="year-grid" id="year-grid"></div>
+      </div>
+
+      <!-- Random Practice -->
+      <div class="card">
+        <div class="section-title">
+          <span>🎲 隨機出題</span>
+          <small id="random-pool-info">已選 4 個年度（200 題）</small>
+        </div>
+        <div class="pill-row" id="random-year-pills">
+          <button class="year-pill selected" data-year="111">111年</button>
+          <button class="year-pill selected" data-year="112">112年</button>
+          <button class="year-pill selected" data-year="113">113年</button>
+          <button class="year-pill selected" data-year="114">114年</button>
+        </div>
+        <div class="random-grid">
+          <button class="btn-secondary" data-rcount="10">⚡ 隨機 10 題</button>
+          <button class="btn-secondary" data-rcount="20">🎯 隨機 20 題</button>
+          <button class="btn-primary" data-rcount="50">🏆 模擬考 50 題</button>
+          <button class="btn-outline" data-rcount="999" id="btn-random-all">🔥 全部隨機 (200題)</button>
+        </div>
+      </div>
+
+      <!-- Smart Review & Browse -->
+      <div class="card">
+        <div class="section-title"><span>📚 複習與題庫瀏覽</span></div>
+        <div class="review-actions">
+          <button class="action-row" id="btn-wrong-practice">
+            <div class="action-row-left">
+              <div class="action-icon red">📕</div>
+              <div>
+                <div class="action-title">錯題本複習</div>
+                <div class="action-sub">答對後自動移出錯題本</div>
+              </div>
+            </div>
+            <span class="count-badge" id="badge-wrong">0 題</span>
+          </button>
+
+          <button class="action-row" id="btn-bookmark-practice">
+            <div class="action-row-left">
+              <div class="action-icon amber">⭐</div>
+              <div>
+                <div class="action-title">收藏題目練習</div>
+                <div class="action-sub">複習標記星號的重點題目</div>
+              </div>
+            </div>
+            <span class="count-badge" id="badge-bookmark">0 題</span>
+          </button>
+
+          <button class="action-row" id="btn-open-browse">
+            <div class="action-row-left">
+              <div class="action-icon blue">🔍</div>
+              <div>
+                <div class="action-title">題庫搜尋與查閱</div>
+                <div class="action-sub">依年度或關鍵字快速找題目與答案</div>
+              </div>
+            </div>
+            <span class="count-badge">200 題</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="footer-note">
+        題目與標準答案依 111–114 學年度正式試卷（含 112 更正答案）建置
+      </div>
+    </main>
+  </section>
+
+  <!-- ==================== QUIZ SCREEN ==================== -->
+  <section id="screen-quiz" class="screen">
+    <header class="topbar">
+      <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+        <button class="icon-btn" id="btn-quit-quiz" title="返回首頁">✕</button>
+        <div class="brand">
+          <div class="brand-title" id="quiz-title" style="font-size:15px;">113 學年度</div>
+          <div class="brand-sub" id="quiz-sub">第 1 / 50 題・00:00</div>
+        </div>
+      </div>
+      <div class="icon-actions">
+        <button class="icon-btn" id="btn-star-q" title="收藏此題">☆</button>
+        <button class="icon-btn" id="btn-open-grid" title="題號總覽">☷ 題號</button>
+      </div>
+    </header>
+    <div class="progress-track"><div class="progress-fill" id="quiz-progress"></div></div>
+
+    <main class="quiz-body" id="quiz-swipe-area">
+      <div class="card">
+        <div class="q-meta">
+          <div class="q-tags" id="q-tags"></div>
+          <span style="font-size:12px;color:var(--text-3);font-weight:700;" id="q-mode-label"></span>
+        </div>
+        <div class="q-text" id="q-text"></div>
+      </div>
+
+      <div class="options-list" id="options-list"></div>
+
+      <div id="feedback-box"></div>
+      <div class="swipe-hint">💡 可左右滑動切換上／下一題</div>
+    </main>
+
+    <div class="bottom-bar">
+      <button class="nav-btn" id="btn-prev">← 上一題</button>
+      <button class="nav-btn submit" id="btn-finish">交卷評分</button>
+      <button class="nav-btn primary" id="btn-next">下一題 →</button>
+    </div>
+  </section>
+
+  <!-- ==================== RESULT SCREEN ==================== -->
+  <section id="screen-result" class="screen">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-title">🏆 練習結果</div>
+        <div class="brand-sub" id="res-subtitle"></div>
+      </div>
+      <div class="icon-actions">
+        <button class="icon-btn" id="btn-res-home">🏠 首頁</button>
+      </div>
+    </header>
+
+    <main class="content">
+      <div class="card score-hero">
+        <div class="score-ring" id="res-ring" style="--pct:0;">
+          <div class="score-ring-inner">
+            <div class="score-val" id="res-score">0</div>
+            <div class="score-unit">分 (滿分 100)</div>
+          </div>
+        </div>
+        <div id="res-comment" style="font-size:16px;font-weight:800;"></div>
+        <div class="stats-grid" style="width:100%;margin-top:4px;">
+          <div class="stat-box">
+            <div class="stat-num green" id="res-ok">0</div>
+            <div class="stat-label">答對題數</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num red" id="res-bad">0</div>
+            <div class="stat-label">答錯／未答</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num" id="res-time">00:00</div>
+            <div class="stat-label">作答時間</div>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;margin-top:6px;">
+          <button class="btn-primary" id="btn-retry-wrong">🔄 重練本回錯題</button>
+          <button class="btn-secondary" id="btn-retry-same">🎲 再練一次</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">
+          <span>📋 題目檢討</span>
+          <small id="res-review-count"></small>
+        </div>
+        <div class="filter-tabs" id="res-filter-tabs">
+          <button class="filter-tab active" data-rf="wrong">只看錯題</button>
+          <button class="filter-tab" data-rf="all">全部題目</button>
+          <button class="filter-tab" data-rf="bookmarked">已收藏</button>
+        </div>
+      </div>
+
+      <div id="res-review-list" style="display:flex;flex-direction:column;gap:10px;"></div>
+    </main>
+  </section>
+
+  <!-- ==================== BROWSE SCREEN ==================== -->
+  <section id="screen-browse" class="screen">
+    <header class="topbar">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <button class="icon-btn" id="btn-browse-back">← 返回</button>
+        <div class="brand">
+          <div class="brand-title" style="font-size:16px;">🔍 題庫瀏覽與搜尋</div>
+          <div class="brand-sub" id="browse-count">顯示 200 題</div>
+        </div>
+      </div>
+      <div class="icon-actions">
+        <button class="icon-btn" id="btn-toggle-ans">👁 顯示答案</button>
+      </div>
+    </header>
+
+    <main class="content">
+      <input type="search" id="browse-search" class="search-input" placeholder="輸入關鍵字搜尋（例：OSI、IPv6、著作權、區塊鏈）..." />
+      <div class="filter-tabs" id="browse-year-tabs">
+        <button class="filter-tab active" data-by="all">全部</button>
+        <button class="filter-tab" data-by="111">111年</button>
+        <button class="filter-tab" data-by="112">112年</button>
+        <button class="filter-tab" data-by="113">113年</button>
+        <button class="filter-tab" data-by="114">114年</button>
+        <button class="filter-tab" data-by="wrong">錯題本</button>
+        <button class="filter-tab" data-by="star">收藏</button>
+      </div>
+      <div id="browse-list" style="display:flex;flex-direction:column;gap:10px;"></div>
+    </main>
+  </section>
+
+</div>
+
+<!-- ==================== QUESTION GRID SHEET ==================== -->
+<div class="modal-backdrop" id="grid-modal">
+  <div class="sheet">
+    <div class="sheet-head">
+      <div class="sheet-title">題號總覽</div>
+      <button class="icon-btn" id="btn-close-grid">關閉</button>
+    </div>
+    <div class="sheet-legend" id="grid-legend"></div>
+    <div class="q-grid" id="q-grid"></div>
+  </div>
+</div>
+
+<script>
+const QUESTIONS = [{"id":"111-01","year":111,"num":1,"q":"將 10 進位 30.125 轉成 2 進位，答案為下列哪一項？","opts":["11110.001","11110.010","11110.110","10110.010"],"ans":0},{"id":"111-02","year":111,"num":2,"q":"請將電腦儲存單位：（甲）PB（乙）EB（丙）GB（丁）TB，由大到小排列，下列哪一個選項正確？","opts":["丁丙乙甲","甲乙丁丙","乙甲丁丙","乙甲丙丁"],"ans":2},{"id":"111-03","year":111,"num":3,"q":"我們常說聲音的分貝較高，是指聲音具有下列哪一種現象？","opts":["聲音的波長較長","聲音的振幅較大","聲音的頻率較高","聲音的音色較多"],"ans":1},{"id":"111-04","year":111,"num":4,"q":"有關主記憶體（Main Memory）的敘述，下列哪一項<u>不正確</u>？","opts":["ROM、EEPROM 在系統停止供電後仍可保存資料","Flash Memory 屬於非揮發性記憶體","SRAM 不需持續充電更新，即可保存儲存資料，但關機後資料仍會消失","DRAM 存取速度較 SRAM 快"],"ans":3},{"id":"111-05","year":111,"num":5,"q":"從 Facebook 下載一張班級出遊解析度為 1800 × 1200 像素（pixel）的照片，我們用 600 DPI 列印，請問在照片不模糊的條件下，最大可以列印出照片的尺寸大小為下列哪一項？","opts":["18 × 12 公分","3 × 2 公分","7.62 × 5.08 公分","30 × 20 公分"],"ans":2},{"id":"111-06","year":111,"num":6,"q":"下列哪一項<u>不屬於</u>雲端資源架構中的 SaaS？","opts":["Microsoft Azure","Google Map","YouTube","Gmail"],"ans":0},{"id":"111-07","year":111,"num":7,"q":"IBM 公司推出之第一台個人電腦的 CPU 是採用下列哪一款微處理器？","opts":["INTEL 8086","INTEL 8087","INTEL 8088","INTEL 80286"],"ans":2},{"id":"111-08","year":111,"num":8,"q":"在作業系統中，工作排程的安排方式有很多種，作業系統會依照不同的資料處理需求，來使用不同的排程演算法。下列哪一項工作排程演算法易造成飢餓（Starvation）的情況？","opts":["最短工作優先（Shortest Job First, SJF）","先進先出（First In First Out, FIFO）","先來先服務（First Come First Served, FCFS）","優先排程（Priority Scheduling, PS）"],"ans":3},{"id":"111-09","year":111,"num":9,"q":"下列哪一項連接埠介面是用來傳遞類比視訊訊號？","opts":["DisplayPort","D-sub","HDMI","DVI"],"ans":1},{"id":"111-10","year":111,"num":10,"q":"下列哪一套軟體屬於音樂剪輯軟體？","opts":["Pot Player","Maya","Audacity","3ds Max"],"ans":2},{"id":"111-11","year":111,"num":11,"q":"下列哪一項手機作業系統，現在的市佔率最高？","opts":["iOS","Windows mobile","Android","BlackBerry"],"ans":2},{"id":"111-12","year":111,"num":12,"q":"下列哪一項行動支付，在實體店面消費付款時，可使用 QR Code 掃瞄，或以 NFC 感應方式來付款？","opts":["LINE Pay","Apple Pay","街口支付","歐付寶"],"ans":1},{"id":"111-13","year":111,"num":13,"q":"多工的資訊系統為了能讓多個程序（Processes）能順利執行，程序運作過程會有多個狀態。請問下列哪一項<u>不屬於</u>程序運作狀態？","opts":["建立（New）","等待（Waiting）","就緒（Ready）","回復（Recovery）"],"ans":3},{"id":"111-14","year":111,"num":14,"q":"下列哪一項軟體所開發的程式，適用於 Apple 支援的所有平台，包含 macOS、iOS 等？","opts":["Xcode","Keynote","Lingoes","Microsoft Visual Studio"],"ans":0},{"id":"111-15","year":111,"num":15,"q":"下列哪一項<u>不是</u>區塊鏈技術中的關鍵要素？","opts":["分散式總帳","推論歸納引擎","公有金鑰加密法","智慧合約"],"ans":1},{"id":"111-16","year":111,"num":16,"q":"有關虛擬實境（Virtual Reality, VR）及擴增實境（Augmented Reality, AR）的敘述，下列哪一項<u>不正確</u>？","opts":["VR 是電腦模擬真實環境的技術","寶可夢 Go APP 是利用 VR 技術","VR Trills 雲霄飛車 App 是利用 VR 技術","AR 是一種在實體環境中，加入虛擬影像的技術"],"ans":1},{"id":"111-17","year":111,"num":17,"q":"下列哪一項<u>不是</u>開放文件常見的開放格式？","opts":[".ODS（OpenDocument Spreadsheet）",".ODP（OpenDocument Presentation）",".ODC（OpenDocument Calc）",".ODG（OpenDocument Graphics）"],"ans":2},{"id":"111-18","year":111,"num":18,"q":"有關軟體授權的敘述，下列哪一項<u>不正確</u>？","opts":["自由軟體（Free Software）開放原始碼，使用者可任意複製、修改或銷售","共享軟體（Shareware）試用期滿，不可使用破解方法繼續使用","免費軟體（Freeware）不公開原始碼，使用者可免費取得與使用，也能重製或散佈軟體給他人使用","自由軟體（Free Software）具有著作權"],"ans":2},{"id":"111-19","year":111,"num":19,"q":"下列哪一項社群 APP，<u>不是</u>以影音或相簿為主要功能的社群 APP？","opts":["TikTok","YouTube","Twitter","Twitch"],"ans":2},{"id":"111-20","year":111,"num":20,"q":"以 5000 bps（bit per second）的速度傳送 100 個中文字，需要多少時間？","opts":["0.08 秒","0.16 秒","0.32 秒","0.64 秒"],"ans":2},{"id":"111-21","year":111,"num":21,"q":"小華想要安裝新的字型，下列哪一項才是正確的字型檔？","opts":["華康細明.odf","文鼎空疊圓.ttf","文鼎粗黑.tif","華康海報體.top"],"ans":1},{"id":"111-22","year":111,"num":22,"q":"有關通訊媒介的敘述，下列哪一項正確？","opts":["微波（Microwave）在傳送資料時，可隨著地表曲線而彎曲行進","相較於光纖（Optic Fiber），同軸電纜（Coaxial cable）通常比較容易受到雜訊干擾","Wi-Fi（Wireless Fidelity）是指以藍芽技術（Bluetooth）進行無線傳輸","紅外線（Infrared）沒有傳輸方向的限制"],"ans":1},{"id":"111-23","year":111,"num":23,"q":"下列哪一種匯流排<u>不是</u>序列式（Serial）資料傳輸介面？","opts":["IEEE 1394","RS-232","SATA","LPT"],"ans":3},{"id":"111-24","year":111,"num":24,"q":"設計網路架構時，常見採用的網路拓樸的敘述，下列哪一項<u>不正確</u>？","opts":["網狀（Mesh）拓樸當網路中有任何一段連結中斷，所有的節點都會受到影響","環狀（Ring）拓樸網路架構中的資料做單向傳輸","星狀（Star）拓樸是採資源集中管理的網路架構","樹狀（Tree）拓樸的網路架構並不會存在任何的迴圈（Loop）"],"ans":0},{"id":"111-25","year":111,"num":25,"q":"使用一組 IEEE 分配給網卡製造商的組織唯一識別碼（OUI），最多可以生產多少張網卡？","opts":["256 張網卡","65,536 張網卡","16,777,216 張網卡","42,949,672,962 張網卡"],"ans":2},{"id":"111-26","year":111,"num":26,"q":"有關網路標準與通訊協定的敘述，下列哪一項<u>不正確</u>？","opts":["IEEE 802.11 是一種無線區域網路的標準","SMTP 是個人電腦自伺服器接收 E-mail 時所採用的通信協定","透過 IMAP 協定刪除郵件後，郵件伺服器中的郵件會被刪除","NAT 是用來將虛擬 IP 位址轉換成網際網路 IP 位址的通訊協定"],"ans":1},{"id":"111-27","year":111,"num":27,"q":"下列哪一種無限網路通訊協定在理論上傳輸速度最快？","opts":["IEEE 802.11ax","IEEE 802.11b","IEEE 802.11g","IEEE 802.11n"],"ans":0},{"id":"111-28","year":111,"num":28,"q":"URL（Uniform Resource Locator，全球資源定位器）俗稱網址，請問下列哪一個網址的格式<u>不正確</u>？","opts":["http://www.lit.edu.tw:123/","http://www.lit.edu.tw/fish.gif","https://www.lit.edu.tw=80/","http://www.lit.edu.tw/login.php?name='jack'&pwd:'123'"],"ans":2},{"id":"111-29","year":111,"num":29,"q":"在瀏覽器中使用的 URL 格式組成中的哪一項，會被用來轉換成 IP 位址？","opts":["存取方式","網域名稱","埠位址","檔案路徑"],"ans":1},{"id":"111-30","year":111,"num":30,"q":"下列哪一項<u>不是</u>常見的雲端硬碟網站？","opts":["Dropbox","Bitcomet","MEGA","Microsoft OneDrive"],"ans":1},{"id":"111-31","year":111,"num":31,"q":"微軟公司的 Skype 使用的資料傳輸協定為下列哪一項？","opts":["HTTP","P2P","FTP","HTTPS"],"ans":1},{"id":"111-32","year":111,"num":32,"q":"一種軟體程式，介於網際網路與內部網路間作安全保護用，所指的是下列哪一項？","opts":["Firewall","VPN（Virtual Private Network）","Proxy Server","PPTP（Point to Point Tunneling Protocol）"],"ans":0},{"id":"111-33","year":111,"num":33,"q":"現在有許多網站平台實質上是作轉介的電商交易，他提供的服務均來自第三方的供給者，請問下列哪一個網站<u>不屬於</u>這類網站？","opts":["Uber","PChome","foodpanda","Airbnb"],"ans":1},{"id":"111-34","year":111,"num":34,"q":"網路層（Network Layer）負責透過有線或無線網路傳遞物聯網中的資訊，目前網路層較常應用「無線網路」技術來傳遞資料。以下網路層常用的無線網路通訊技術，哪一項傳輸距離最長？","opts":["RFID","Wi-Fi","Bluetooth","LPWAN"],"ans":3},{"id":"111-35","year":111,"num":35,"q":"在物聯網使用的邊緣運算（Edge Computing）通常會放在物聯網層級架構的哪 2 層之間？","opts":["應用層與感知層之間","感知層與網路層之間","網路層與應用層之間","放在任 2 層間都可以"],"ans":2},{"id":"111-36","year":111,"num":36,"q":"下列有關「電子商務四流」的敘述，哪一項<u>不正確</u>？","opts":["買家透過第三方支付付款給賣家屬於金流","商品由製造商、物流中心、零售商到消費者的所有權轉移過程，屬於商流","賣家將商品交由物流公司配送給買家屬於物流","電子商務四流包含金流、商流、物流、人流"],"ans":3},{"id":"111-37","year":111,"num":37,"q":"實境技術在網路創新科技的發展下不斷地演進，請問下列哪一種實境技術是最新提出的技術？","opts":["替代實境（Substitutional Reality）","虛擬實境（Virtual Reality）","擴增實境（Augmented Reality）","混合實境（Mixed Reality）"],"ans":0},{"id":"111-38","year":111,"num":38,"q":"有關電子商務模式的敘述，下列哪一項正確？","opts":["企業間透網路進行採購交易屬於 C2C 電子商務模式","團購屬於 C2C 電子商務模式","網拍屬於 C2C 電子商務模式","KKBOX 網站屬於 C2C 電子商務模式"],"ans":2},{"id":"111-39","year":111,"num":39,"q":"根據 kalakota & whinston 所定義的電子商務架構兩大支柱，下列哪一個是其中一項支柱？","opts":["一般商業服務基礎架構","訊息及資訊交換基礎架構","文件、安全性與網路協定的技術標準","網路基礎建設"],"ans":2},{"id":"111-40","year":111,"num":40,"q":"下列哪一項<u>不是</u> SSL 與 SET 共同具有的特性？","opts":["交易的不可否認性","資料的完整性","資料傳輸的機密性","安全性"],"ans":0},{"id":"111-41","year":111,"num":41,"q":"SET（Secure Electronic Transaction）協定主要是用下列哪一種技術以達成安全機制？","opts":["對稱加密技術","非對稱加密技術","雙重簽名技術","混和加密技術"],"ans":2},{"id":"111-42","year":111,"num":42,"q":"下列哪一項指的是結合「線上」與「線下」的電子商務模式？","opts":["行動商務","O2O 電子商務","P2P 電子商務","社群商務"],"ans":1},{"id":"111-43","year":111,"num":43,"q":"電子商務的未來，<u>不包含</u>下列哪一項趨勢？","opts":["更豐富的實境體驗","更完善的行動支付","更快速的獲利回報","更深入的 AI 應用"],"ans":2},{"id":"111-44","year":111,"num":44,"q":"下列哪一項惡意軟體，可直接取得使用者的網路銀行帳號密碼？","opts":["電腦病毒","鍵盤側錄程式","電腦蠕蟲","間諜軟體"],"ans":1},{"id":"111-45","year":111,"num":45,"q":"當你點選瀏覽具有惡意軟體的網頁時，這個惡意軟體趁機將自己寄給通訊錄的其他人，以達到快速傳播的目的。這是下列哪一種類型的惡意軟體？","opts":["特洛伊木馬","電腦蠕蟲","混合型電腦病毒","間諜軟體"],"ans":1},{"id":"111-46","year":111,"num":46,"q":"下列哪一項<u>不屬於</u>網路成癮者最常沈迷的軟體及平台？","opts":["線上影音平台","電玩遊戲","網路社群","辦公室軟體"],"ans":3},{"id":"111-47","year":111,"num":47,"q":"瀏覽網站時，突然收到網站告知，你的作業系統可能會中毒，需馬上執行網頁上給的修補程式，這種被假中毒警告引導至惡意網站，是屬於下列哪一種電腦犯罪行為？","opts":["阻絕攻擊","網路釣魚","漏洞攻擊","駭客攻擊"],"ans":1},{"id":"111-48","year":111,"num":48,"q":"下列哪一項通常<u>不是</u>網路犯罪的動機？","opts":["報復或揭發隱私","自我挑戰或惡作劇","獲取不法利益","商業競爭"],"ans":3},{"id":"111-49","year":111,"num":49,"q":"下列哪一項<u>不是</u>區塊鏈的特色？","opts":["去中心化","匿名性","不須共識","不可篡改性"],"ans":2},{"id":"111-50","year":111,"num":50,"q":"下列專有名詞對照，哪一項<u>不正確</u>？","opts":["OA：辦公室自動化","CAI：電腦輔助教學","SOHO：數位家庭","CAD：電腦輔助設計"],"ans":2},{"id":"112-01","year":112,"num":1,"q":"下列各種資料處理系統中，哪一種最適合以「交談式處理」的方式來作業？","opts":["機場飛航安全監控","學校水電費計算","全國高級中等學校技藝競賽學科測驗閱卷","國際航空線上機票訂購"],"ans":3},{"id":"112-02","year":112,"num":2,"q":"針對點陣圖與向量圖的差異比較，下列哪一項<u>錯誤</u>？","opts":["點陣圖無法記錄豐富的色彩資料","向量圖的檔案占用較少記憶體空間","點陣圖在放大後有可能會產生鋸齒狀","向量圖是以點、線或多邊形等數學方程式來表示的圖像"],"ans":0},{"id":"112-03","year":112,"num":3,"q":"ASCII 編碼是電腦系統目前普遍使用的編碼系統，如鍵盤鍵入「A」的 ASCII 編碼為 65（01000001），鍵入「Z」的 ASCII 編碼為 90（01011010），若傳輸二進位資料為「01000010 01011001 01000101」，則呈現英文字應為下列哪一項？","opts":["BOY","BEE","BYE","BAY"],"ans":2},{"id":"112-04","year":112,"num":4,"q":"下列哪一個國際標準的編碼表示法用於定義自然與合成多媒體物件，是以物件為基礎的編碼方法，除了可以提高壓縮率，亦有利於數位視訊的合成、處理、索引和擷取？","opts":["MPEG-1","MPEG-2","MPEG-4","MPEG-7"],"ans":2},{"id":"112-05","year":112,"num":5,"q":"下列哪一項資料處理系統處理方式，<u>沒有</u>兼具即時處理及交談式處理兩種處理模式？","opts":["高鐵網路購票系統","銀行 ATM 操作系統","圖書館查詢系統","電子郵件系統"],"ans":3},{"id":"112-06","year":112,"num":6,"q":"隨機存取記憶體（RAM）區分為動態隨機存取記憶體（DRAM）及靜態隨機存取記憶體（SRAM）兩種，請問下列哪一項是 SRAM 優於 DRAM 的特點？","opts":["單位資料的存取速度較快","單位面積所能儲存資料量較小","需要持續充電更新（refresh），才能確保資料完整","每單位資料的儲存成本較低"],"ans":0},{"id":"112-07","year":112,"num":7,"q":"電腦主機搭載 Intel 雙核心處理器，主頻為 5.0 GHz，及 1TB、7200 rpm、2 ms 之硬碟，請計算雙核心處理器的時脈週期為下列哪一項？","opts":["20 ns","2 ns","0.2 ns","0.02 ns"],"ans":2},{"id":"112-08","year":112,"num":8,"q":"下列作業系統：Chrome OS、Android、iOS、Linux、Mac OS、Windows 10、Windows Phone、FreeBSD，其中有幾種是屬於開放原始碼的作業系統？","opts":["2 種","3 種","4 種","5 種"],"ans":2},{"id":"112-09","year":112,"num":9,"q":"下列哪一類型的作業系統，可以讓多部電腦協同運作以解決共同問題。藉此，電腦網路即似一部功能強大的單一電腦，可提供大規模資源來應對複雜的運算？","opts":["批次作業系統","多工式作業系統","分散式作業系統","手機作業系統"],"ans":2},{"id":"112-10","year":112,"num":10,"q":"根據一般作業系統的概念，一個程序（process）可能的狀態包含了建立（new）、執行（running）、就緒（ready）、結束（terminated），以及下列哪一項狀態？","opts":["忙碌（busy）","恢復（resumed）","排程（scheduling）","等待（waiting）"],"ans":3},{"id":"112-11","year":112,"num":11,"q":"人工智慧（Artificial Intelligence, AI）主要研究如何讓電腦模仿人類的思考模式，使電腦具有學習、記憶、推理與處理問題的能力。關於涵蓋面的描述，下列哪一項正確？","opts":["人工智慧 > 機器學習 > 深度學習","機器學習 > 人工智慧 > 深度學習","深度學習 > 機器學習 > 人工智慧","人工智慧 > 深度學習 > 機器學習"],"ans":0},{"id":"112-12","year":112,"num":12,"q":"下列哪一項<u>不屬於</u>雲端運算特徵？","opts":["自助式隨需服務","共享資源","服務可被計算","遠端儲存服務"],"ans":3},{"id":"112-13","year":112,"num":13,"q":"CD 音質通常取樣頻率為 44.1 kHz、取樣解析度為 16 bits。若採上述音質錄製雙聲道 2 分鐘長度，請問音訊檔案大小應該接近下列哪一項？","opts":["3.5 MB","7.0 MB","10.6 MB","21.2 MB"],"ans":3},{"id":"112-14","year":112,"num":14,"q":"生活中經常使用 Google 來搜尋資料，若我們在搜尋列輸入 TQC site www.csf.org.tw，下列哪一項說明正確？","opts":["搜尋 TQC、site、www.csf.org.tw 等關鍵字都包含的網站內容","搜尋 TQC 網站內與 www.csf.org.tw 關鍵字有關的內容","搜尋 www.csf.org.tw 網站內與 TQC、site 有關的內容","搜尋 www.csf.org.tw 網站內與 TQC 有關的內容"],"ans":0},{"id":"112-15","year":112,"num":15,"q":"小倩不小心將哥哥多年來在電腦裡珍藏的布袋戲影片刪除了，他想使用資料救援軟體救回已刪除的影片，請問下列哪一項<u>不是</u>資料救援軟體？","opts":["Wise Data Recovery","SyncBack","EaseUS Data Recovery Wizard","Recuva"],"ans":1},{"id":"112-16","year":112,"num":16,"q":"在一台電腦中，最重要的系統軟體包含：作業系統與編譯器。有關編譯器的敘述，下列哪一項正確？","opts":["將高階語言程式翻譯至機器指令","處理基本輸入、輸出的動作","配置電腦各個程式的資源，以利系統有效率的運行","將符號表示的程式轉換為二進位形式"],"ans":0},{"id":"112-17","year":112,"num":17,"q":"手機 App 的使用日益盛行，請問下列哪一項<u>不是</u>行動裝置 App 的開發軟體？","opts":["React Native","App Inventor","PowerApps","Online Convert"],"ans":3},{"id":"112-18","year":112,"num":18,"q":"下列有關編譯式語言與直譯式語言，哪一項<u>錯誤</u>？","opts":["直譯式語言在執行時會逐行將程式碼讀取並執行","相同程式邏輯條件下，直譯式語言在執行期的執行速度，比編譯式語言來得快","Python 屬於直譯式語言","C++屬於編譯式語言"],"ans":1},{"id":"112-19","year":112,"num":19,"q":"小華上網下載並安裝了一款可以免費試用的防毒軟體，但超過試用期限就必須付費購買才能繼續使用。請問這類軟體應歸屬為哪一種軟體？","opts":["公用軟體","免費軟體","共享軟體","備份軟體"],"ans":2},{"id":"112-20","year":112,"num":20,"q":"下列哪一項行為<u>不屬於</u>侵害著作權法中智慧財產權？","opts":["購置具版權軟體，自行複製一份提供同學使用","購置具版權軟體，只安裝在爸爸的電腦中使用","取得免費軟體，複製販售","購置具版權軟體，運用技巧不以授權碼方式安裝使用"],"ans":1},{"id":"112-21","year":112,"num":21,"q":"小銘家裡的網路下載/上傳速率為 6Mbps/ 2Mbps，有一天他從班級網站下載了一個 6M Bytes 的作業檔案後，馬上將檔案再上傳給同學小惠。請問小銘下載與上傳該作業檔案合計約需多少的傳輸時間？","opts":["16 秒","32 秒","48 秒","64 秒"],"ans":1},{"id":"112-22","year":112,"num":22,"q":"常用之家戶連上網際網路服務之機制，下列哪一項<u>錯誤</u>？","opts":["ADSL","FTTH","Cable Modem","Ethernet"],"ans":3},{"id":"112-23","year":112,"num":23,"q":"有關雙絞線、同軸電纜和光纖作為有線傳輸媒介的比較，下列哪一項<u>不正確</u>？","opts":["雙絞線的資料傳輸距離最短","同軸電纜的抗雜訊力比雙絞線還要好","光纖的頻寬最寬，但抗雜訊力不佳","光纖用來傳輸光訊號，並以全反射原理來傳導光線"],"ans":2},{"id":"112-24","year":112,"num":24,"q":"有關行動電話通訊網路，下列敘述哪一項正確？","opts":["第三代行動通訊（3G）採用 GPRS（General Packet Radio Service），下載的速度可達 1.3 Mbps","各種不同的行動通訊技術如 3G、4G、5G 其最大差異在傳輸距離不同","第四代行動通訊（4G）如 LTE（Long-Term Evolution），是由 3GPP 組織所制定","第五代行動通訊（5G）可提供高速度（High Speed）以及高可靠度（Ultra-reliable）的傳輸，但仍有延遲（Latency）較高的問題"],"ans":2},{"id":"112-25","year":112,"num":25,"q":"關於乙太網路（Ethernet）的敘述，下列哪一項<u>錯誤</u>？","opts":["10Base2 的傳輸媒介為同軸電纜","10BaseT 的網路拓樸為星狀架構","10Base5 的最大距離為 5 公里","10BaseF 的傳輸媒介為光纖"],"ans":2},{"id":"112-26","year":112,"num":26,"q":"關於 OSI 通訊標準所定義的七個分層，下列哪一項描述<u>錯誤</u>？","opts":["格式轉換、加密及解密、壓縮及解壓縮，屬於表示層（Presentation Layer）","橋接器、交換器、網路卡，屬於資料連結層（Data Link Layer）","網路應用程式、閘道器，屬於網路層（Network Layer）","TCP、UDP、SPX，屬於傳輸層（Transport Layer）"],"ans":2},{"id":"112-27","year":112,"num":27,"q":"關於 TCP/IP 協定集是參考 DoD（Department of Defense model）發展而來，共分成四個分層，下列哪一項敘述<u>錯誤</u>？","opts":["MAC 位址（address）用於實體層（Physical Layer）","IP 位址用於網際網路層（Internet Layer）","Port 編號用於傳輸層（Host to Host Layer）","電子郵件位址用於應用層（Application Layer）"],"ans":0},{"id":"112-28","year":112,"num":28,"q":"有一組 IP 位址為 202.77.200.255，請問這組 IP 代表什麼意義？","opts":["私有 IP 位址","對該 IP 位址所在的網路進行廣播","代表 202.77.200 整個網路","不可使用的 IP 位址"],"ans":1},{"id":"112-29","year":112,"num":29,"q":"IP 位址由 4 組數字共 32 個位元組成，例如教育部 IP 位址為「10001100.01101111.00100010.00111101」，以二進位表示，下列哪一項正確？","opts":["140.101.36.51","140.111.34.61","150.110.32.41","150.101.34.51"],"ans":1},{"id":"112-30","year":112,"num":30,"q":"請問 Amazon EC2 是屬於哪一種雲端運算的服務？","opts":["IaaS","PaaS","SaaS","AssS"],"ans":0},{"id":"112-31","year":112,"num":31,"q":"手機中的資料可以透過 P2P 軟體分享出去，方便手機與手機之間互傳檔案，請問下列哪一項<u>不是</u> P2P 軟體？","opts":["Send Anywhere","Xender","Snapdrop","Thunderbird"],"ans":3},{"id":"112-32","year":112,"num":32,"q":"下列哪一項<u>不是</u>破壞性壓縮的音訊格式？","opts":["MP3","WMA","AAC","WAV"],"ans":3},{"id":"112-33","year":112,"num":33,"q":"針對雲端運算的敘述，下列哪一項<u>錯誤</u>？","opts":["可降低服務提供者的管理成本","可降低對網路的頻寬需求","可提升服務的可用性及可擴充性","可依照實際使用量付費"],"ans":1},{"id":"112-34","year":112,"num":34,"q":"依據歐洲電信標準協會（ETSI）的定義，將物聯網的架構定義為 3 層，請問下列哪一項<u>不屬於</u>感知層的技術？","opts":["ZigBee","Router","RFID","NFC"],"ans":1},{"id":"112-35","year":112,"num":35,"q":"物聯網（Internet-of-Things）是一種讓不同計算裝置可以彼此相連的系統，下列哪一項是物聯網終端裝置（End Device）的必要元件？","opts":["嵌入式系統","無線通訊模組","資料顯示模組","感測器"],"ans":3},{"id":"112-36","year":112,"num":36,"q":"阿德大部份的時間都在學校準備專題競賽發表，沒有多餘的時間上街購買競賽當天穿著的服裝，因此他透過網路購買服裝及配件。請根據上述情境，判斷電子商務帶給消費者的效益為何？","opts":["購得價格較為便宜的商品","節省購物時間與交通成本","取得更豐富的購物資訊","降低交易風險與受騙率"],"ans":1},{"id":"112-37","year":112,"num":37,"q":"下列哪一項<u>不是</u>電子商務主要優勢？","opts":["便利消費環境","即時互動","不用排隊可立即取貨","增加交易效率"],"ans":2},{"id":"112-38","year":112,"num":38,"q":"下列哪一項屬於電子商務中 B2B 類型的應用？","opts":["在 Facebook 網站購買虛擬禮物送給國中同學","Google 網站提供企業雲端硬碟空間的服務","政府提供線上工程招標業務的服務","小珊在美國職籃 NBA 官方網站購買限量 T 恤"],"ans":1},{"id":"112-39","year":112,"num":39,"q":"有關電子商務實務，<u>不包含</u>下列哪一個層面？","opts":["資訊流，如訂單資訊","物流，如貨品運送到買家","金流，如消費金額轉移到賣家銀行帳戶","串流，如將分散的、斷續的網路服務變成連續的"],"ans":3},{"id":"112-40","year":112,"num":40,"q":"有關非對稱式加密法（antisymmetric cryptology）的敘述，下列哪一項<u>不正確</u>？","opts":["需要有兩個金鑰","又稱為公開金鑰加密法","公鑰可以公開，而且可以任意向外發佈","只要知道其中一個金鑰，就能計算出另一個金鑰"],"ans":3},{"id":"112-41","year":112,"num":41,"q":"關於第三方支付，下列敘述哪一項<u>錯誤</u>？","opts":["由具有公信力的機構來充當買賣雙方之間的第三方交易平台","買方撥款到第三方交易平台後，平台通知賣方出貨","買方收到貨品，確認沒問題後通知第三方交易平台實際付款給賣方","Apple Pay 與 Google Pay 這兩種支付方式屬於第三方支付"],"ans":3},{"id":"112-42","year":112,"num":42,"q":"下列有關 NFC（Near Field Communication）的應用，哪一項<u>不正確</u>？","opts":["較常應用在行動支付","耗電量低","傳輸距離短，僅能在數公分內使用","同時最多只能一對三進行資料傳輸"],"ans":3},{"id":"112-43","year":112,"num":43,"q":"關於目前國內常用行動支付的付款型態，下列哪一項描述正確？","opts":["Apple Pay、Google Pay、Line Pay 均屬於國際行動支付","街口支付屬於第三方支付，不可儲值，但可以轉帳","悠遊卡、一卡通均屬於電子支付","大致可分成國際行動支付、電子支付、電子票證、第三方支付等四種"],"ans":3},{"id":"112-44","year":112,"num":44,"q":"網際網路的攻擊者透過製造大量網路流量，傳給某些固定的攻擊目標，此種攻擊方式稱為哪一種？","opts":["跨網站指令碼攻擊（Cross-Site Scripting, XSS）","阻斷服務攻擊（Denial of Service）","特洛伊木馬病毒攻擊（Trojan Horse Virus）","網路監聽（Sniffing）"],"ans":1},{"id":"112-45","year":112,"num":45,"q":"若製作一 APP，使用者可透過手機攝影機與畫面上投影之物件互動，該 APP 主要透過哪一種技術進行？","opts":["擴增實境（AR）","虛擬實境（VR）","擴增虛擬（AV）","混合實境（MR）"],"ans":0},{"id":"112-46","year":112,"num":46,"q":"關於網路禮節，下列敘述哪一項正確？","opts":["收到朋友轉寄來的文章，確定沒有中毒後可任意轉寄給其他好友","可以借用朋友的名字到聊天室聊天","在討論區發表文章之前先查看版規","因為網路上擁有言論自由，所以可以任意發言"],"ans":2},{"id":"112-47","year":112,"num":47,"q":"有關我國著作權法的規定，下列哪一項<u>不正確</u>？","opts":["著作財產權存續於著作人生存期間及其死亡後 20 年","著作人完成著作後，即擁有著作權","著作權分為著作人格權及著作財產權","影音、動畫、電腦程式等都受到著作權法的保護"],"ans":0},{"id":"112-48","year":112,"num":48,"q":"為確保電子商務交易安全，SSL 為常用的安全機制，下列哪一項描述<u>不屬於</u> SSL 特性？","opts":["由電子錢包、商店端伺服機、付款閘道和憑證管理共同組成","網站位址以 https 為開頭，為目前較常用的線上安全機制","內建於客戶端的瀏覽器，是在瀏覽器和伺服器之間建立加密的連接","在網址列開頭會有個已上鎖的鎖頭圖案"],"ans":0},{"id":"112-49","year":112,"num":49,"q":"烏俄戰爭開戰後導致烏俄雙方皆有人員傷亡，軍隊如果透過模擬訓練（例如飛行訓練、射擊訓練）可減少意外發生及傷亡，請問可以運用下列哪一項技術來模擬真實的狀態？","opts":["IoT","CAD","VR","CAE"],"ans":2},{"id":"112-50","year":112,"num":50,"q":"「精靈寶可夢 Go（Pokémon Go）」與下列哪一項關係最小？","opts":["網路直播","擴增實境","語音辨識","GPS 定位"],"ans":2},{"id":"113-01","year":113,"num":1,"q":"以十進位數 677.25，轉換為二進位數表示，下列何者正確？","opts":["1010100111.101","1010100011.101","1010100101.01","1010100101.11"],"ans":2},{"id":"113-02","year":113,"num":2,"q":"一張圖片解析度為 1600*1200、是（使用 24 位元）全彩影像的圖片，所需儲存的空間大小約為多少位元組？","opts":["1.4 MB","2.8MB","5.8MB","7.2MB"],"ans":2},{"id":"113-03","year":113,"num":3,"q":"八進位數加法 26<sub>8</sub>+74<sub>8</sub>，此 8 進位加法的結果，以 16 進位表示，下列何者正確？","opts":["52<sub>16</sub>","A2<sub>16</sub>","D2<sub>16</sub>","122<sub>16</sub>"],"ans":0},{"id":"113-04","year":113,"num":4,"q":"人工智慧（AI）近幾年發展迅速並深入各產業，在製造、服務，均呈現著人工智慧的技術與應用，下列哪一項與最近人工智慧之應用科技<u>無關</u>？","opts":["機器學習","深度學習","類神經網路系統","專家系統"],"ans":3},{"id":"113-05","year":113,"num":5,"q":"啟動電腦需要作業系統（Operating System, OS），下列哪一項<u>不是</u>作業系統的功能？","opts":["系統資源管理與記憶體分配","週邊設備運作管理","建立文書處理與試算表操作","提供操作電腦的介面"],"ans":2},{"id":"113-06","year":113,"num":6,"q":"電腦程式執行時，作業系統載入執行的程式碼到主記憶體中等候執行，行程（Process）執行時會改變成行程目前的動作狀態（State），一個循序行程<u>不會</u>處於下列何種狀態？","opts":["執行狀態（Running）：正在執行程序","就緒狀態（Ready）：排班中，等待 CPU 執行新的程序","置換狀態（Exchange）：執行程序中，分派優先執行程式插隊，進行性置換","等待狀態（Waiting）：等待新的程式輸入"],"ans":2},{"id":"113-07","year":113,"num":7,"q":"CPU 執行許多指令的集合分為精簡指令集（RISC）和複雜指令集（CISC），關於二者的比較，下列哪一項敘述<u>錯誤</u>？","opts":["RISC 架構的處理器使用簡單的指令集，每條指令只完成一項任務","RISC 所需指令週期較長","CISC 架構的處理器有大量複雜的指令，每條指令可以執行多個操作","CISC 適合執行複雜的高級語言操作，指令集（instruction set）較大"],"ans":1},{"id":"113-08","year":113,"num":8,"q":"匯流排（Bus）是連接不同單元與傳輸資料、訊號的通道，下列敘述何者<u>有誤</u>？","opts":["CPU 與記憶體必須由 4 組線路連接","資料匯流排是傳送資料的管道，資料傳輸是雙向的，由數條線路組成，每一條一次傳送 1 位元","位址匯流排負責傳送位址的管道，透過位址資料的指引，CPU 允許存取記憶體中資料","控制匯流排是 CPU 控制單元與電腦內部各單元之間傳送聯絡訊號"],"ans":0},{"id":"113-09","year":113,"num":9,"q":"電腦結構與記憶有關記憶裝置如下四項 ① 硬碟 ② 暫存器 ③ 主記憶體 ④ 快取記憶體，依記憶裝置的速度，由快到慢的順序寫出，下列哪一項正確？","opts":["④③②①","③④①②","①②③④","②④③①"],"ans":3},{"id":"113-10","year":113,"num":10,"q":"下列哪一項<u>不是</u>雲端運算產業服務的類層？","opts":["CaaS","IaaS","PaaS","SaaS"],"ans":0},{"id":"113-11","year":113,"num":11,"q":"有關區塊鏈（Blockchain），下列哪一項敘述<u>錯誤</u>？","opts":["區塊鏈是一種數字資料存儲技術，它將資料以連續的「區塊」形式存儲，這些區塊通過加密方法連接起來，形成一個「鏈」","當一筆交易發生時，它會被記錄在一個新的區塊中，這個區塊會被加密並連接到前一個區塊，形成鏈狀結構","區塊鏈的安全性來自於其分散式存儲和加密技術","區塊鏈為了集中保護以防止被查詢及篡改，不會將資料儲存在整個網路中，而會在單一位置"],"ans":3},{"id":"113-12","year":113,"num":12,"q":"電腦網路中網頁具有多種的程式語言可供設計，下列哪一項<u>不是</u>網頁上使用的程式語言？","opts":["HTML","UML","DHTML","Java Script"],"ans":1},{"id":"113-13","year":113,"num":13,"q":"有關應用軟體，下列哪一項敘述<u>錯誤</u>？","opts":["免費軟體：Skype、Adobe Reader 是不須付費就可取得的軟體，具有著作權，使用者並沒有使用、複製、研究、修改和分發的自由","公共軟體：通常是由教育單位、政府單位或研究機構使用國家經費所研發，使用者可以無限制使用並可隨意散發","自由軟體：Linux 是開放原始碼（Open source code）的軟體，具有著作權，允許使用者自由下載及修改","共享軟體：WinRAR 提供給使用者在條件限制下使用的商業軟體，期限結束後即不再免費使用"],"ans":0},{"id":"113-14","year":113,"num":14,"q":"有關智慧財產權，下列哪一項敘述<u>錯誤</u>？","opts":["著作權法規定不能盜拷電腦軟體，是因為要尊重他人智慧財產權與著作權","影視公司在 You Tube 網路中發佈「官方版 MV」，使用者可以利用分享功能，分享至臉書上","在網路上瀏覽影片、圖片、文字或聽音樂，可以下載分享給網友，並不會違反著作權法","在表演場所觀看表演時，不可隨便錄音或錄影"],"ans":2},{"id":"113-15","year":113,"num":15,"q":"志明在網路分享未經他人授權的 MP3 音樂，供他人下載，是否違反著作權法，下列敘述哪一項正確？","opts":["只是分享而已，不需負擔責任","涉及侵害「重製權」及「公開傳輸權」，已經違反著作權法中相關規定，可能受民事賠償及刑事責任處罰","只是分享，並未重製，因此未違反著作權法","只是分享，並未涉及改作，所以未違反著作權法"],"ans":1},{"id":"113-16","year":113,"num":16,"q":"音樂唱片公司委託小華寫一首歌，雙方未約定這首歌著作權歸屬的情形下，下列敘述哪一項正確？","opts":["小華擁有著作權，音樂唱片公司擁有使用這首歌的權利","音樂唱片公司擁有著作權，小華擁有使用這首歌的權利","小華與音樂唱片公司共有擁有著作權","著作權屬於音樂唱片公司股東所有"],"ans":0},{"id":"113-17","year":113,"num":17,"q":"全球資訊網 WWW（World Wide Web）網際網路的服務中，有關瀏覽器軟體，下列哪一項敘述<u>錯誤</u>？","opts":["在 Internet 中使用，輸入網址可以瀏覽網頁上的內容","常見瀏覽器軟體有 Google Chrome、Microsoft Edge…等。圖形和文件資源都可被連結在 Web 中","在全球資訊網 WWW 網際網路，它只能使用以圖形為介面的瀏覽器","Yahoo！奇摩、PChome…是瀏覽網站下具有分類蒐集資料網頁，稱為入口網站（Web Portal）"],"ans":2},{"id":"113-18","year":113,"num":18,"q":"串流（Streaming）技術的出現，只要透過能上網的裝置，用戶就可以使用串流影音軟體邊下載邊看影片與音樂，下列哪一項<u>不是</u>串流影音軟體？","opts":["KKBOX","Spotify","YouTube","Netflix"],"ans":2},{"id":"113-19","year":113,"num":19,"q":"關於行動裝置作業系統的敘述，下列哪一項敘述<u>錯誤</u>？","opts":["iPhone 與 iPad 均使用 iOS 作業系統","Android 作業系統是以 Linux 為核心基礎的作業系統","行動裝置作業系統是屬於多人多工的作業系統","隨著汽車產業的快速發展，車用行動裝置作業系統將扮演越來越重要的角色"],"ans":2},{"id":"113-20","year":113,"num":20,"q":"若 IP 位址不是用 DHCP 的設定方式，讓個人電腦能經由區域網路連上網際網路，除了 IP 位址外，下列哪一項<u>不屬於</u>必要之設定？","opts":["子網路遮罩","預設閘道器","DNS 名稱伺服器","防火牆"],"ans":3},{"id":"113-21","year":113,"num":21,"q":"颱風天交通不便，員工無法到達公司上班，公司開放員工居家上班，透過 Internet 連線到公司內網的技術，是屬於下列哪一項？","opts":["虛擬區域網路（Virtual Local Area Network，VLAN）","網路位址變換器（Network Address Translation，NAT）","點對點協定（Point-to-Point Protocol，PPP）","虛擬私有網路（Virtual Private Network，VPN）"],"ans":3},{"id":"113-22","year":113,"num":22,"q":"網路拓樸（Topology）式網路上各裝置實際連接方式，下列哪一項敘述<u>錯誤</u>？","opts":["網狀拓樸（Mesh Topology）：每個節點都與其他所有節點直接連接，具有高可靠性和容錯性，即使多個節點故障，網路仍然可以正常運作","星狀拓樸（Star Topology）：以交換器或集線器來做為連線時的中央點，設備故障不會影響網路運作","匯流排拓樸（Bus Topology）：以單一條線路連接所有節點設備，傳送資料以廣播方式","環狀拓樸（Ring Topology）：所有網路節點設備連接形成一個圓圈，依環狀順序傳遞資料"],"ans":1},{"id":"113-23","year":113,"num":23,"q":"有線網路傳輸線路多種傳輸媒介，下列哪一項敘述<u>錯誤</u>？","opts":["光纖纜線可分為長距離傳輸的多模光纖與短距離傳輸的單模光纖","同軸電纜傳輸距離介於雙絞線傳輸距離與光纖纜線傳輸距離之間","申請中華電信家用光世代光纖到府（Fiber To The Home，FTTH）網路是利用光纖直接連接到家用市內網路路由器設備","光纖纜線傳輸距離最長可至 100 公里"],"ans":0},{"id":"113-24","year":113,"num":24,"q":"開放式通訊系統互連參考模型（Open System Interconnection Model，OSI）分成七層，關於各層級之運作，下列哪一項敘述<u>錯誤</u>？","opts":["應用層：處理各項應用程式，規範各項網路服務的使用者介面的通訊協定","實體層：負責網路裝置間的位元資料傳輸，轉成電子訊號後再傳送出去","網路層：定義網路路由及定址功能，HTTP、ARP 及 FTP 均屬於網路層的協定","傳輸層：負責電腦整體資料傳輸與控制，TCP、UDP 屬於傳輸層的協定"],"ans":2},{"id":"113-25","year":113,"num":25,"q":"有關網際網路通訊協定（Internet Protocol version 6，IPv6），下列哪一項敘述<u>錯誤</u>？","opts":["IPv6 支援自動組態設定，位址自動配置","IPv6 表頭設計不支援 QoS 機制","IPv6 內建加密機制，提升網路安全性","IPv6 位址採十六進位表示，書寫時各組數字之間以冒號「:」區隔"],"ans":1},{"id":"113-26","year":113,"num":26,"q":"依據 TCP/IP 協定四層結構與 OSI 網路七層架構對應關係，下列哪一項敘述<u>錯誤</u>？","opts":["OSI 應用層對應 TCP/IP 應用層","OSI 會議層對應 TCP/IP 應用層","OSI 描述層對應 TCP/IP 傳輸層","OSI 網路層對應 TCP/IP 網路層"],"ans":2},{"id":"113-27","year":113,"num":27,"q":"關於無線通訊技術，4G、5G 為目前主要個人化行動網路服務，下列哪一項敘述<u>錯誤</u>？","opts":["4G 世代採用 LTE（Long Term Evolution）網路標準","5G 世代採用 NR（New Radio）網路標準","4G 行動上網可以展現物聯網的功能目標","5G 行動上網傳輸速率最快可達 10Gbps"],"ans":2},{"id":"113-28","year":113,"num":28,"q":"有關網際網路通訊協定（Internet Protocol version 4，IPv4）位址設計區分為 5 個等級（Class），有個 IP 網址為 168.140.12.140 屬於哪一個等級（Class）？","opts":["Class B","Class C","Class D","Class E"],"ans":0},{"id":"113-29","year":113,"num":29,"q":"子網路指將網路分割幾個較小的網路供內部使用，IPv4 的網路中，有一子網路主機之 IP 位址為 168.52.64.30，子網路遮罩為 255.255.200.0，下列哪一組的 IP 位址與該主機不在同一子網路中？","opts":["168.52.80.49","168.52.48.37","168.52.96.62","168.52.102.66"],"ans":1},{"id":"113-30","year":113,"num":30,"q":"近來將人工智慧放到瀏覽器中強化其功能已成為趨勢，請問下列哪一個瀏覽器是運用 Copilot 的技術來強化其功能？","opts":["Safari","Chrome","Edge","FireFox"],"ans":2},{"id":"113-31","year":113,"num":31,"q":"下列哪一個軟體運用<u>沒有</u>使用 P2P 技術？","opts":["eMule","FileZilla","Line","Skype"],"ans":1},{"id":"113-32","year":113,"num":32,"q":"下列哪一個協定<u>不屬於</u>電子郵件的通訊協定？","opts":["DHCP","IMAP","POP3","SMTP"],"ans":0},{"id":"113-33","year":113,"num":33,"q":"下列哪一個雲端運算（Cloud Computing）所面臨的挑戰較無法用邊緣運算（Edge Computing）來協助解決？","opts":["處理延遲的問題","網路頻寬的問題","安全性與隱私的問題","雲端儲存空間的問題"],"ans":3},{"id":"113-34","year":113,"num":34,"q":"如果小美要去國外自助旅行要同時購買交通票券與訂房，下列哪一個網站比較不適合？","opts":["Agoda","Airbnb","Booking.com","Skyscanner"],"ans":1},{"id":"113-35","year":113,"num":35,"q":"請問下列哪一個網路購物平台，目前<u>沒有</u>購物車的機制？","opts":["Yahoo 購物","生活市集","Gomagi","Momo"],"ans":2},{"id":"113-36","year":113,"num":36,"q":"請問下列哪一個種交通工具沒有提供網路訂票服務？","opts":["台鐵","捷運","高鐵","飛機"],"ans":1},{"id":"113-37","year":113,"num":37,"q":"下列哪一種物聯網（Internet-of-Things）的網路通訊技術傳輸距離最短？","opts":["Bluetooth","NFC","ZigBee","Z-Wave"],"ans":1},{"id":"113-38","year":113,"num":38,"q":"近年來物聯網（Internet-of-Things）大量設置，因此產生了非常大量的資料，為了要有效地運用不斷生成的資料，就必須運用巨量資料分析來挖掘其中有用的資訊，請指出下列哪一項特質不是大多數機構認定巨量資料具備有 4 個特質（4Vs）？","opts":["大量（Volume）","價值（Value）","多樣（Variety）","快速（Velocity）"],"ans":1},{"id":"113-39","year":113,"num":39,"q":"近年來共享經濟的蓬勃發展，請問下列平台：GitHub、GoShare、iRent、Lalamove、Shutterstock、YouBike、Wemo Scooter 有幾個是屬於共享經濟平台？","opts":["3 個","4 個","5 個","6 個"],"ans":2},{"id":"113-40","year":113,"num":40,"q":"電子商務交易過程中，商品所有權的移轉是屬於下列哪一項？","opts":["商流","資訊流","物流","金流"],"ans":0},{"id":"113-41","year":113,"num":41,"q":"我們去停車場停完後離場，直接用其專屬的 APP 線上付款，請問這是屬於下列哪一類型的電子商務經營模式？","opts":["B2C","C2B","C2C","O2O"],"ans":3},{"id":"113-42","year":113,"num":42,"q":"數位簽章主要是在電子環境下做為身分認證機制，請問下列哪一項<u>不是</u>數位簽章能提供的資訊安全保障？","opts":["資料完整性","資料傳遞封包正確性","資料來源可識別性","資料內容不可否認性"],"ans":1},{"id":"113-43","year":113,"num":43,"q":"下列哪一項<u>不是</u> SET（Secure Electronic Transaction）的架構主要組成成員？","opts":["持卡人的電子錢包","發卡銀行的付款閘道","網路商店的伺服器","憑證管理單位"],"ans":1},{"id":"113-44","year":113,"num":44,"q":"下列哪一項<u>不是</u>對稱加密法？","opts":["RSA","RC5","3DES","AES"],"ans":0},{"id":"113-45","year":113,"num":45,"q":"國內常見的行動支付大致可以分為 4 種型態，下列哪一種支付是由經濟部管轄？","opts":["國際行動支付","電子支付","電子票證","第三方支付"],"ans":3},{"id":"113-46","year":113,"num":46,"q":"要在使用瀏覽器關閉後能自動清除所有的瀏覽資訊，下列哪一種是正確的做法？","opts":["在 Edge 瀏覽器的隱私權、搜尋與服務選項中設定刪除瀏覽歷程記錄","在 Chrome 瀏覽器的隱私權和安全性選項中設定刪除（瀏覽記錄、Cookie、其他網站資料與快取圖片與檔案）","在 Chrome 瀏覽器用新增無痕式視窗瀏覽網頁","在 Edge 瀏覽器瀏覽資料之後，按回復鍵回到純空白頁之後，再直接關閉瀏覽視窗"],"ans":2},{"id":"113-47","year":113,"num":47,"q":"下列哪一項<u>不是</u>網路成癮的預防與處置方法？","opts":["減少各項娛樂","培養人際關係","加強溝通技巧","規劃作息時間"],"ans":0},{"id":"113-48","year":113,"num":48,"q":"在資訊倫理研究有一個受重視的 PAPA 理論，請問下列哪一項<u>不屬於</u> PAPA 理論所討論的議題？","opts":["資訊隱私權（Privacy）","資訊遵守權（Abide）","資訊財產權（Property）","資訊存取權（Access）"],"ans":1},{"id":"113-49","year":113,"num":49,"q":"生物辨識可用於辨識使用者的身分，下列哪一種辨識<u>不適合</u>作為辨識使用者的身分？","opts":["虹膜辨識","人臉辨識","血壓辨識","靜脈辨識"],"ans":2},{"id":"113-50","year":113,"num":50,"q":"最近天氣變得非常炎熱，小明希望能遠端遙控冷氣，在他回到家的時候已經達到舒適的溫度，這時小明需要購買有具有哪種特性的冷氣？","opts":["AI","AR","IA","OA"],"ans":2},{"id":"114-01","year":114,"num":1,"q":"將二進位數 1111001011.01，轉換為十進位數表示，下列何者正確？","opts":["971.25","3CA.4","1713.2","960.5"],"ans":0},{"id":"114-02","year":114,"num":2,"q":"有關影像數位儲存為靜態圖像的常用編碼格式，下列何者<u>錯誤</u>？","opts":["BMP","TIFF","PNG","MMV"],"ans":3},{"id":"114-03","year":114,"num":3,"q":"一張沖洗 5×7 吋相片，若以 300 dpi 解析度（1500×2100 像素）、24 位元全彩方式儲存於記憶體中，所需空間約為多少位元組？","opts":["2 MB","7.2MB","9.6MB","12MB"],"ans":2},{"id":"114-04","year":114,"num":4,"q":"十六進位數加法 A2<sub>16</sub>+ D8<sub>16</sub>，此 16 進位加法的結果，以 8 進位表示，下列何者正確？","opts":["564<sub>8</sub>","572<sub>8</sub>","632<sub>8</sub>","712<sub>8</sub>"],"ans":1},{"id":"114-05","year":114,"num":5,"q":"近來國際科技社會新聞對台積電公司各項報導，有關半導體製程 2 奈米成功量產，對於「2 奈米」的定義，下列哪一項正確？","opts":["2×10<sup>9</sup> m","2×10<sup>-3</sup> m","2×10<sup>-6</sup> m","2×10<sup>-9</sup> m"],"ans":3},{"id":"114-06","year":114,"num":6,"q":"數位科技發展在人工智慧（AI）發展迅速，在目前醫療領域中智慧醫療，在人工智慧技術與應用，下列哪一項<u>不是</u>智慧醫療主要技術？","opts":["強化學習（Reinforcement Learning）","深度學習（Deep Learning）","電腦視覺（Computer Vision）","自然語言處理（Natural Language Processing）"],"ans":0},{"id":"114-07","year":114,"num":7,"q":"人工智慧（AI）在自動化生產管理領域中導入智慧製造，下列哪一項<u>不是</u>智慧製造主要技術？","opts":["機器學習","感測系統","區塊鏈","AI 演算法"],"ans":2},{"id":"114-08","year":114,"num":8,"q":"電腦作業系統是電腦硬體與軟體溝通的功能，在管控磁碟中的檔案管理功能中，下列哪一項敘述<u>錯誤</u>？","opts":["對檔案新增","對檔案的讀取、刪除","對檔案名稱的變更","對檔案輸出介面控制"],"ans":3},{"id":"114-09","year":114,"num":9,"q":"電腦作業系統對於 CPU 工作排程的方法多種，下列哪一種工作排程是平均等待時間與完成時間最短？","opts":["最短工作先處理（Shortest-Job-First, SJF）","優先權排程法（Priority Scheduling, PR）","先到先處理（First-Come-First-Served, FCFS）","循環分時排程（Round-Robin Scheduling, RR）"],"ans":0},{"id":"114-10","year":114,"num":10,"q":"辦公室應用軟體及商業應用軟體，經營者對於市場調查行銷統計應用功能，增加工作效率，能迅速反應市場狀態，能運用統計分析的應用軟體，下列哪一項<u>錯誤</u>？","opts":["Excel","Calc","Impress","Power BI"],"ans":2},{"id":"114-11","year":114,"num":11,"q":"電腦主機結構中具有連接埠是用以連接外部設備，有關通用序列匯流排 USB（Universal Serial Bus）為目前各項 3C 產品主流介面規格，下列哪一項規格是歐盟立法推行統一介面？","opts":["DVI","D-Sub","Type-C","HDMI"],"ans":2},{"id":"114-12","year":114,"num":12,"q":"在 CPU 內部由一排導線組合而成的管道稱作內部匯流排，連接 CPU 與外部元件的管道稱作外部匯流排，關於匯流排（Bus）的敘述，下列哪一項<u>錯誤</u>？","opts":["CPU 與輸入設備、輸出設備訊號由控制單元線路連接","位址匯流排是存取記憶體內的字組，位址匯流排線路的數目取決於記憶體位址空間，匯流排有 32 條位址線，則此記憶體有 4GB 容量","控制匯流排是傳送 CPU 控制單元與電腦內部之間傳送訊號，訊號傳輸是雙向","資料匯流排由數條線路組成，每一條一次傳送 1 位元，線路的數目取決於計算機所使用字組的大小，市面上稱 64 位元電腦，則需要 64 條線路來傳送資料"],"ans":2},{"id":"114-13","year":114,"num":13,"q":"電腦主機結構含記憶體裝置(1)硬碟(2)暫存器(3)主記憶體(4)快取記憶體，請依容量由大至小進行順序排列，下列何者正確？","opts":["4123","4231","1342","1432"],"ans":2},{"id":"114-14","year":114,"num":14,"q":"雲端運算產業服務平台有幾個類層，常用的 YouTube、Google Maps、Facebook 等社群軟體屬於下列哪一類層？","opts":["CaaS","IaaS","PaaS","SaaS"],"ans":3},{"id":"114-15","year":114,"num":15,"q":"雲端運算部署模型有四大類，即公有雲（Public Cloud）、私有雲（Private Cloud）、混合雲（Hybrid Cloud）、社群雲（Community Cloud），下列哪一模型<u>不是</u>一定為第三方提供之平台設施？","opts":["公有雲（Public Cloud）","私有雲（Private Cloud）","混合雲（Hybrid Cloud）","社群雲（Community Cloud）"],"ans":1},{"id":"114-16","year":114,"num":16,"q":"有關程式語言分類之敘述，物件導向程式設計（OOP）是以物件觀念設計程式的方法，下列那一項<u>不是</u>物件導向程式語言？","opts":["Java","C++","C","Python"],"ans":2},{"id":"114-17","year":114,"num":17,"q":"使用電腦工作藉由操作軟體進行相關的電腦作業程序，軟體分為系統軟體及應用軟體，下列哪一項<u>不是</u>屬於系統軟體？","opts":["UNIX","LINUX","macOS","Oracle"],"ans":3},{"id":"114-18","year":114,"num":18,"q":"在數位科技的網路世代，自媒體、短影音（Shorts）崛起，許多自創影音製作時，部分引用外部影音，及背景音樂，公開上網後分享網友，是否需擔什麼責任？","opts":["該短影音引用未經他人授權的影音，公開播放涉及侵害「重製權」及「公開傳輸權」，會有民事賠償及刑事處罰的法律責任","網友只是分享給熟識的朋友，所以不涉及法律責任","網友分享短影音時，未知是否有涉及重製，所以不涉及法律責任","網友未涉及改作該短影音，所以不涉及法律責任"],"ans":0},{"id":"114-19","year":114,"num":19,"q":"行動裝置作業系統 Android（Google）、BlackBerry 10（黑莓）、Tizen（Linux、三星）、Sailfish OS（Jolla），下列哪一項<u>不是</u>開放原始碼自由軟體？","opts":["Android（Google）","BlackBerry 10（黑莓）","Tizen（Linux、三星）","Sailfish OS（Jolla）"],"ans":1},{"id":"114-20","year":114,"num":20,"q":"小明一時興起製作一則 60 秒短影音自為娛樂，製作過程中引用 YouTube 音樂庫，及 FB 上的影片，及唐朝詩詞為部分旁白並剪接周杰倫青花瓷約 3 秒部份 MV 影像，及在公園街景拍攝影片，經剪輯後公開播出，從著作權法、智慧財產權觀念，小明應注意侵權狀況，下列哪一項敘述<u>有誤</u>？","opts":["已確認使用 YouTube 影音素材是否來自 YouTube 的免版權音樂庫，屬合法使用","引用唐朝詩詞，因年代久遠，遠超過著作財產權的保護期限，可自由使用","剪接周杰倫青花瓷約 3 秒部份影像，雖無授權但因使用才 3 秒而已，並無侵權","公園街景拍攝影片，不涉及商標、肖像權使用，並無侵權"],"ans":2},{"id":"114-21","year":114,"num":21,"q":"關於路由器（Router），下列哪一項敘述<u>錯誤</u>？","opts":["路由器的主要功能是管理網路流量，提供網路安全性，並能夠連接到不同的網路（如 WAN 和 LAN）","路由器是一種能夠連接多個網路並進行數據轉發的設備，主要用於將網際網路信號分配到不同的設備上","對於智慧家庭用戶來說，路由器是必不可少的，因為它能夠將網際網路信號分配給多個設備","選擇路由器時，應考慮其速度、但對於範圍和安全性因素不是重要的"],"ans":3},{"id":"114-22","year":114,"num":22,"q":"電腦通訊網路資訊交換依據傳輸規則進行訊息傳遞，傳輸方式可分為串列及並列方式，下列哪一項<u>不是</u>採用串列傳輸方式？","opts":["RS-232","HDMI","SCSI","USB"],"ans":2},{"id":"114-23","year":114,"num":23,"q":"電腦網路類型依網路大小距離遠近分成數類，國內有幾家電信公司如中華電信、遠傳電信、台灣大電信等互連構成的網路類型，屬於下列哪一項？","opts":["區域網路（Local Area Network，LAN）","都會網路（Metropolitan Area Network，MAN）","廣域網路（Wide Area Network，WAN）","衛星網路（Satellite Area Network，SAN）"],"ans":2},{"id":"114-24","year":114,"num":24,"q":"數位金融科技發展，電子行動支付形成新的消費模式，電子支付工具多以 RFID 卡或 NFC（Near-field Communication）技術進行支付，下列哪一項同時具備兩者功能？","opts":["台灣 Pay","悠遊卡","Line Pay","Apple Pay"],"ans":1},{"id":"114-25","year":114,"num":25,"q":"程式語言在開發設計軟體過程會使用低階或高階語言，並透過語言翻譯程式與電腦執行，語言翻譯程式有組譯器、編譯器、直譯器，下列哪一項<u>不是</u>高階語言的編譯程式語言？","opts":["Visual Basic","C++","C","HTML"],"ans":3},{"id":"114-26","year":114,"num":26,"q":"雲端運算在民眾生活中應用案例十分常見，下列哪一項應用與民眾平日生活沒有實際關係？","opts":["串流平台的使用如 Netflix、Spotify，透過雲端架構，提供高品質影音即時播放","手機 APP 應用程式如 Uber、台灣健保 APP，使用雲端儲存與即時資料查詢功能","購物電商、旅遊訂房網站如 Airbnb，透過雲端服務實現跨國連線","企業內部資訊通訊互聯，台積電積體電路設計雲端資料系統，提升跨國界設計效能"],"ans":3},{"id":"114-27","year":114,"num":27,"q":"有關網際網路通訊協定（Internet Protocol version 4，IPv4）位址設計區分為 5 個等級（Class），教育部有一個 IP 網址為 140.110.10.255，四組數字分別代表網路位址與主機位址，下列敘述哪一項為正確？","opts":["140.110.10.255 為 Class A；「140」為網路位址；「110.10.255」為主機位址","140.110.10.255 為 Class B；「140.110」為網路位址；「10.255」為主機位址","140.110.10.255 為 Class C；「140.110」為網路位址；「10.255」為主機位址","140.110.10.255 為 Class D；「140」為網路位址；「110.10.255」為主機位址"],"ans":1},{"id":"114-28","year":114,"num":28,"q":"TCP/IP 通訊協定使用網際網路服務，有關接收電子郵件時使用下列哪一種協定？","opts":["IMAP","ARP","SMTP","POP3"],"ans":3},{"id":"114-29","year":114,"num":29,"q":"電腦網路拓撲（Topology），是資料在網路中的節點之間傳輸及通訊，下列哪一項拓樸<u>不會</u>因為節點故障而影響電腦網路運作？","opts":["匯流排拓樸（Bus Topology）","星狀拓樸（Star Topology）","環狀拓樸（Ring Topology）","網狀拓樸（Mesh Topology）"],"ans":3},{"id":"114-30","year":114,"num":30,"q":"電腦連接網路時，需向網際網路服務提供者（ISP）申請帳號，才能連接上網，一般使用 ADSL 接線方式，對於 ADSL 的敘述下列哪一項<u>有誤</u>？","opts":["ADSL 具上傳數據頻道","ADSL 具下載數據頻道","ADSL 屬非對稱式數位用戶線路","ADSL 具有線控制頻道"],"ans":3},{"id":"114-31","year":114,"num":31,"q":"電腦通訊網路傳輸控制協定/網際網路協定（TCP/IP），下列哪一個協定會控制資料流量、檢測、確保資料無誤傳送到目的地？","opts":["UDP","TCP","ICMP","IP"],"ans":1},{"id":"114-32","year":114,"num":32,"q":"電腦工作中於瀏覽網頁中，呈現網域名稱中「.edu」「.gov」「.net」「.idv」代表各種性質的機構，下列哪一項敘述<u>有誤</u>？","opts":["「.edu」教育單位","「.gov」政府單位","「.net」表示網路機構","「.idv」表示軍事單位"],"ans":3},{"id":"114-33","year":114,"num":33,"q":"經由公認通訊埠號（well-known port numbers），通常可以辨認出這個連線使用的通訊協定，請問下列哪一個通訊協定所使用的公認通訊埠號是 25？","opts":["HTTP","POP3","FTP","SMTP"],"ans":3},{"id":"114-34","year":114,"num":34,"q":"下列哪一種數位影像格式<u>不屬於</u>向量影像？","opts":["CDR","PNG","SVG","WMF"],"ans":1},{"id":"114-35","year":114,"num":35,"q":"區塊鏈的「去中心化」代表什麼意思？","opts":["有一個節點失效就會導致整個系統停止運作","完全沒有任何規則","沒有人能參與其中","由許多節點共同維護資料"],"ans":3},{"id":"114-36","year":114,"num":36,"q":"下列哪一項<u>不屬於</u>巨量資料分析的挑戰？","opts":["資料來源多元、格式單一","資料來源龐大、多元且持續成長","需要清理與驗證資料，以確保資料的真實性與品質","資料來源多樣化，需要整合"],"ans":0},{"id":"114-37","year":114,"num":37,"q":"下列哪一項「金融」領域的應用<u>不屬於</u>巨量資料的應用？","opts":["客戶行為分析與行銷","電腦報稅","金融反洗錢（Anti-Money Laundering）監控","偵測信用卡異常交易以防止盜用"],"ans":1},{"id":"114-38","year":114,"num":38,"q":"下列哪一項設備<u>不屬於</u>物聯網架構的感知層？","opts":["陀螺儀","磁力計","RFID","Zigbee"],"ans":3},{"id":"114-39","year":114,"num":39,"q":"下列何者<u>不是</u>電子商務的應用？","opts":["線上買電影票，戲院取票觀影","線上刷卡購買數位音樂，直接下載","政府提供線上報稅、線上繳費的服務","超市現場購物，特定商品滿額可享免費送到家的服務"],"ans":3},{"id":"114-40","year":114,"num":40,"q":"商品企劃與開發、商品行銷策略、銷售管理、庫存管理等作業，是屬於電子商務中哪一流的範疇？","opts":["商流","物流","金流","資訊流"],"ans":0},{"id":"114-41","year":114,"num":41,"q":"下列有關電子商務的經營模式的說明，何者<u>有誤</u>？","opts":["百貨公司專櫃透過寄送 LINE 生日禮訊息，邀請貴賓至現場領取禮物或是試用包商流是屬於 O2O 電子商務模式","健保快易通 APP 是屬於 G2B 電子商務模式","MOMO 購物網是屬於 B2C 電子商務模式","原物料採購平台是屬於 B2B 電子商務模式"],"ans":1},{"id":"114-42","year":114,"num":42,"q":"電子商務交易過程中，直接透過網路將數位商品下載儲存於消費者的電腦或行動裝置中，此一過程是屬於電子商務四流中的哪一流？","opts":["商流","物流","金流","資訊流"],"ans":1},{"id":"114-43","year":114,"num":43,"q":"有關 3-D Secure 安全機制中的 3-D 是指下列哪一項？","opts":["三維立體的 CAPTCHA（驗證碼）","參與認證的三方：收單銀行方（Acquirer Domain）、發卡銀行方（Issuer Domain），與數據交換方（Interoperability Domain）","三種因素驗證方式（Three-factor authentication）","驗證碼的輸入只允許連續 3 次錯誤"],"ans":1},{"id":"114-44","year":114,"num":44,"q":"有關 SSL 和 SET 安全機制的說明，下列哪一項正確？","opts":["SET 與 SSL 兩種安全機制都使用數位簽章來提供不可否認性","使用 SET 安全機制，賣方無法看到買方的完整信用卡資料","SSL 安全機制會對所有參與交易的成員作身分認證","SET 安全機制的設置成本較低"],"ans":1},{"id":"114-45","year":114,"num":45,"q":"關於蠕蟲（Worm）病毒的主要特徵，下列哪一項敘述最正確？","opts":["必須附著在其它程式或檔案之中才能運作","會自動刪除電腦系統檔案","需要藉由使用者手動執行","可自行複製並透過網路快速散播"],"ans":3},{"id":"114-46","year":114,"num":46,"q":"下列有關駭客攻擊的敘述，哪一項最正確？","opts":["XSS 攻擊是指駭客利用網站程式漏洞注入惡意 SQL 指令的一種攻擊手法","零時差攻擊（Zero-day attack）是指駭客在漏洞被公佈或修補之前，利用該漏洞進行的攻擊行為","網路釣魚是指駭客透過網路上惡意遊戲軟體，誘引使用者執行，進而散播木馬病毒的一種攻擊手法","暴力攻擊是指駭客透過大量要求來癱瘓伺服器的一種攻擊手法"],"ans":1},{"id":"114-47","year":114,"num":47,"q":"個人資料保護法中規範的「當事人權利」<u>不包含</u>下列哪一項？","opts":["請求補充或更正","請求停止蒐集、處理或利用","請求刪除","請求補償金額"],"ans":3},{"id":"114-48","year":114,"num":48,"q":"請問下列何者<u>不是</u>著作權法中所明定之「不得為著作權之標的」？","opts":["中央或地方機關就命令作成之翻譯物或編輯物","出資聘請他人完成之著作","公務人員高等考試之考試試題及其備用試題","單純為傳達事實之新聞報導所作成之語文著作"],"ans":1},{"id":"114-49","year":114,"num":49,"q":"網路犯罪常見的偽裝手法<u>不包括</u>下列哪一項？","opts":["使用盜版軟體","偽冒銀行通知","偽造銀行網頁","假冒學校伺服器管理員發送郵件"],"ans":0},{"id":"114-50","year":114,"num":50,"q":"寶可夢（Pokémon GO）手機遊戲是屬於哪一種技術的應用？","opts":["雲端運算","物聯網","擴增實境","虛擬實境"],"ans":2}];
+const LETTERS = ['A', 'B', 'C', 'D'];
+const YEARS = [111, 112, 113, 114];
+const STORAGE_KEY = 'docproc_quiz_state_v1';
+
+// Safe localStorage wrapper
+const store = {
+  load() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) return JSON.parse(raw);
+    } catch (e) {}
+    return {};
+  },
+  save(obj) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(obj));
+    } catch (e) {}
+  }
+};
+
+// Persistent user state
+const defaultSaved = {
+  theme: 'light',
+  fontStep: 1, // 0=small, 1=medium, 2=large
+  mode: 'instant', // 'instant' | 'exam'
+  shuffleQ: false,
+  shuffleOpt: false,
+  autoNext: false,
+  totalAnswered: 0,
+  totalCorrect: 0,
+  wrongIds: [],
+  bookmarkIds: [],
+  bestScores: {} // { 111: 96, ... }
+};
+
+let saved = Object.assign({}, defaultSaved, store.load());
+if (!Array.isArray(saved.wrongIds)) saved.wrongIds = [];
+if (!Array.isArray(saved.bookmarkIds)) saved.bookmarkIds = [];
+if (!saved.bestScores || typeof saved.bestScores !== 'object') saved.bestScores = {};
+
+function persist() { store.save(saved); }
+
+// Runtime quiz session state
+let session = null;
+let timerHandle = null;
+let autoNextTimer = null;
+let selectedRandomYears = new Set(YEARS);
+let lastLaunchConfig = null;
+let browseYearFilter = 'all';
+let browseShowAns = true;
+
+// Helpers
+const $ = (id) => document.getElementById(id);
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function formatTime(sec) {
+  const m = String(Math.floor(sec / 60)).padStart(2, '0');
+  const s = String(sec % 60).padStart(2, '0');
+  return m + ':' + s;
+}
+function showScreen(name) {
+  document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
+  $('screen-' + name).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+// Theme & Font
+const FONT_SCALES = [0.92, 1, 1.14];
+const FONT_LABELS = ['A-', 'A', 'A+'];
+function applyAppearance() {
+  document.documentElement.setAttribute('data-theme', saved.theme === 'dark' ? 'dark' : 'light');
+  document.documentElement.style.setProperty('--font-scale', FONT_SCALES[saved.fontStep] || 1);
+  $('btn-theme').textContent = saved.theme === 'dark' ? '☀️' : '🌙';
+  $('btn-font').textContent = FONT_LABELS[saved.fontStep] || 'A';
+}
+
+// Home rendering
+function renderHome() {
+  $('stat-total').textContent = saved.totalAnswered;
+  $('stat-acc').textContent = saved.totalAnswered > 0
+    ? Math.round((saved.totalCorrect / saved.totalAnswered) * 100) + '%'
+    : '—';
+  $('stat-wrong').textContent = saved.wrongIds.length;
+  $('badge-wrong').textContent = saved.wrongIds.length + ' 題';
+  $('badge-bookmark').textContent = saved.bookmarkIds.length + ' 題';
+
+  // Mode buttons
+  $('mode-instant').classList.toggle('active', saved.mode === 'instant');
+  $('mode-exam').classList.toggle('active', saved.mode === 'exam');
+
+  // Toggle chips
+  setChip('toggle-shuffle-q', saved.shuffleQ);
+  setChip('toggle-shuffle-opt', saved.shuffleOpt);
+  setChip('toggle-auto-next', saved.autoNext);
+
+  // Year cards
+  const grid = $('year-grid');
+  grid.innerHTML = YEARS.map(y => {
+    const count = QUESTIONS.filter(q => q.year === y).length;
+    const best = saved.bestScores[y];
+    const bestHtml = best !== undefined
+      ? '<span class="year-best">最高 ' + best + ' 分</span>'
+      : '<span>尚未測驗</span>';
+    return '<button class="year-card" data-start-year="' + y + '">' +
+      '<div class="year-top">' +
+        '<span class="year-num">' + y + ' 學年度</span>' +
+        '<span class="year-badge">' + count + ' 題</span>' +
+      '</div>' +
+      '<div class="year-meta">' +
+        '<span>正式試題</span>' + bestHtml +
+      '</div>' +
+    '</button>';
+  }).join('');
+
+  grid.querySelectorAll('[data-start-year]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const y = Number(btn.dataset.startYear);
+      startQuiz({ type: 'year', year: y });
+    });
+  });
+
+  updateRandomPoolUI();
+}
+
+function setChip(id, isOn) {
+  const el = $(id);
+  el.classList.toggle('on', !!isOn);
+  el.querySelector('.toggle-dot').textContent = isOn ? '✓' : '';
+}
+
+function updateRandomPoolUI() {
+  const pool = QUESTIONS.filter(q => selectedRandomYears.has(q.year));
+  $('random-pool-info').textContent = '已選 ' + selectedRandomYears.size + ' 個年度（' + pool.length + ' 題）';
+  $('btn-random-all').textContent = '🔥 全部隨機 (' + pool.length + '題)';
+}
+
+// Start a Quiz
+function startQuiz(config) {
+  lastLaunchConfig = config;
+  let pool = [];
+  let title = '';
+  let trackYearBest = null;
+
+  if (config.type === 'year') {
+    pool = QUESTIONS.filter(q => q.year === config.year);
+    if (saved.shuffleQ) pool = shuffle(pool);
+    title = config.year + ' 學年度' + (saved.shuffleQ ? ' (隨機順序)' : '');
+    trackYearBest = config.year;
+  } else if (config.type === 'random') {
+    pool = QUESTIONS.filter(q => config.years.includes(q.year));
+    pool = shuffle(pool).slice(0, Math.min(config.count, pool.length));
+    title = '隨機出題 (' + pool.length + ' 題)';
+  } else if (config.type === 'wrong') {
+    pool = QUESTIONS.filter(q => saved.wrongIds.includes(q.id));
+    if (pool.length === 0) {
+      alert('目前沒有錯題可以複習，太棒了！');
+      return;
+    }
+    pool = shuffle(pool);
+    title = '錯題本複習 (' + pool.length + ' 題)';
+  } else if (config.type === 'bookmark') {
+    pool = QUESTIONS.filter(q => saved.bookmarkIds.includes(q.id));
+    if (pool.length === 0) {
+      alert('目前還沒有收藏題目，可以在練習時點右上角 ☆ 收藏重點題！');
+      return;
+    }
+    pool = saved.shuffleQ ? shuffle(pool) : pool;
+    title = '收藏題目 (' + pool.length + ' 題)';
+  } else if (config.type === 'customIds') {
+    pool = QUESTIONS.filter(q => config.ids.includes(q.id));
+    pool = shuffle(pool);
+    title = '本回錯題重練 (' + pool.length + ' 題)';
+  }
+
+  // Build quiz items with optional option shuffling
+  const items = pool.map(q => {
+    let order = [0, 1, 2, 3];
+    if (saved.shuffleOpt) order = shuffle(order);
+    return {
+      q,
+      optOrder: order, // displayIndex -> originalOptionIndex
+      correctDisplayIdx: order.indexOf(q.ans),
+      chosen: null, // displayIndex or null
+      recorded: false
+    };
+  });
+
+  session = {
+    title,
+    mode: saved.mode,
+    trackYearBest,
+    isWrongReview: config.type === 'wrong' || config.type === 'customIds',
+    items,
+    idx: 0,
+    elapsed: 0,
+    finished: false
+  };
+
+  startTimer();
+  showScreen('quiz');
+  renderQuestion();
+}
+
+function startTimer() {
+  stopTimer();
+  timerHandle = setInterval(() => {
+    if (!session || session.finished) return;
+    session.elapsed++;
+    updateQuizHeader();
+  }, 1000);
+}
+function stopTimer() {
+  if (timerHandle) { clearInterval(timerHandle); timerHandle = null; }
+  if (autoNextTimer) { clearTimeout(autoNextTimer); autoNextTimer = null; }
+}
+
+function updateQuizHeader() {
+  if (!session) return;
+  $('quiz-title').textContent = session.title;
+  $('quiz-sub').textContent = '第 ' + (session.idx + 1) + ' / ' + session.items.length + ' 題・' + formatTime(session.elapsed);
+  const answeredCount = session.items.filter(it => it.chosen !== null).length;
+  const pct = Math.round(((session.idx + 1) / session.items.length) * 100);
+  $('quiz-progress').style.width = pct + '%';
+
+  const curId = session.items[session.idx].q.id;
+  const isStarred = saved.bookmarkIds.includes(curId);
+  const starBtn = $('btn-star-q');
+  starBtn.textContent = isStarred ? '★' : '☆';
+  starBtn.classList.toggle('active-star', isStarred);
+
+  // Bottom bar states
+  $('btn-prev').disabled = session.idx === 0;
+  const isLast = session.idx === session.items.length - 1;
+  $('btn-next').textContent = isLast ? '看結果 →' : '下一題 →';
+  $('btn-finish').textContent = '交卷 (' + answeredCount + '/' + session.items.length + ')';
+}
+
+function renderQuestion() {
+  if (!session) return;
+  if (autoNextTimer) { clearTimeout(autoNextTimer); autoNextTimer = null; }
+
+  const item = session.items[session.idx];
+  const q = item.q;
+  updateQuizHeader();
+
+  // Tags
+  let tagsHtml = '<span class="tag">' + q.year + ' 學年度</span>' +
+    '<span class="tag muted">原卷第 ' + q.num + ' 題</span>';
+  if (saved.wrongIds.includes(q.id)) {
+    tagsHtml += '<span class="tag wrong-tag">錯題本</span>';
+  }
+  $('q-tags').innerHTML = tagsHtml;
+  $('q-mode-label').textContent = session.mode === 'instant' ? '⚡ 即時模式' : '📝 模擬測驗';
+
+  $('q-text').innerHTML = q.q;
+
+  const isLocked = session.mode === 'instant' && item.chosen !== null;
+  const optsHtml = item.optOrder.map((origIdx, dispIdx) => {
+    let cls = 'opt-btn';
+    if (session.mode === 'exam') {
+      if (item.chosen === dispIdx) cls += ' selected';
+    } else if (item.chosen !== null) {
+      if (dispIdx === item.correctDisplayIdx) cls += ' correct';
+      else if (dispIdx === item.chosen) cls += ' wrong';
+    }
+    return '<button class="' + cls + '" data-opt="' + dispIdx + '">' +
+      '<span class="opt-letter">' + LETTERS[dispIdx] + '</span>' +
+      '<span class="opt-text">' + q.opts[origIdx] + '</span>' +
+    '</button>';
+  }).join('');
+
+  const list = $('options-list');
+  list.innerHTML = optsHtml;
+  list.querySelectorAll('.opt-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (isLocked) return;
+      selectOption(Number(btn.dataset.opt));
+    });
+  });
+
+  // Feedback banner in instant mode
+  const fb = $('feedback-box');
+  if (session.mode === 'instant' && item.chosen !== null) {
+    const ok = item.chosen === item.correctDisplayIdx;
+    fb.innerHTML = ok
+      ? '<div class="feedback-banner ok"><span>✅ 答對了！</span><span>答案：(' + LETTERS[item.correctDisplayIdx] + ')</span></div>'
+      : '<div class="feedback-banner bad"><span>❌ 答錯了！已加入錯題本</span><span>正解：(' + LETTERS[item.correctDisplayIdx] + ')</span></div>';
+  } else {
+    fb.innerHTML = '';
+  }
+}
+
+function recordAnswerStats(item) {
+  if (item.recorded || item.chosen === null) return;
+  item.recorded = true;
+  const ok = item.chosen === item.correctDisplayIdx;
+  saved.totalAnswered++;
+  if (ok) {
+    saved.totalCorrect++;
+    // Remove from wrongIds if answered right during review (or any practice!)
+    const wIdx = saved.wrongIds.indexOf(item.q.id);
+    if (wIdx !== -1) saved.wrongIds.splice(wIdx, 1);
+  } else {
+    if (!saved.wrongIds.includes(item.q.id)) {
+      saved.wrongIds.push(item.q.id);
+    }
+  }
+  persist();
+}
+
+function selectOption(dispIdx) {
+  const item = session.items[session.idx];
+  item.chosen = dispIdx;
+
+  if (session.mode === 'instant') {
+    recordAnswerStats(item);
+    renderQuestion();
+    const ok = item.chosen === item.correctDisplayIdx;
+    if (ok && saved.autoNext && session.idx < session.items.length - 1) {
+      autoNextTimer = setTimeout(() => {
+        if (session && !session.finished) {
+          session.idx++;
+          renderQuestion();
+        }
+      }, 650);
+    }
+  } else {
+    renderQuestion();
+  }
+}
+
+function finishQuiz() {
+  if (!session) return;
+  const unanswered = session.items.filter(it => it.chosen === null).length;
+  if (unanswered > 0 && !confirm('還有 ' + unanswered + ' 題尚未作答，確定要交卷看成績嗎？')) {
+    return;
+  }
+
+  stopTimer();
+  session.finished = true;
+
+  // Record stats for exam mode items
+  session.items.forEach(it => {
+    if (it.chosen !== null) recordAnswerStats(it);
+  });
+
+  const total = session.items.length;
+  const okCount = session.items.filter(it => it.chosen === it.correctDisplayIdx).length;
+  const score = Math.round((okCount / total) * 100);
+
+  if (session.trackYearBest && total === 50) {
+    const prev = saved.bestScores[session.trackYearBest];
+    if (prev === undefined || score > prev) {
+      saved.bestScores[session.trackYearBest] = score;
+      persist();
+    }
+  }
+
+  renderResult(score, okCount, total);
+  showScreen('result');
+}
+
+function renderResult(score, okCount, total) {
+  $('res-subtitle').textContent = session.title + '・共 ' + total + ' 題';
+  $('res-score').textContent = score;
+  $('res-ring').style.setProperty('--pct', score);
+  $('res-ok').textContent = okCount;
+  $('res-bad').textContent = total - okCount;
+  $('res-time').textContent = formatTime(session.elapsed);
+
+  let comment = '繼續加油，把錯題多看幾次就會了！';
+  if (score === 100) comment = '🎉 太神啦！滿分全對！';
+  else if (score >= 90) comment = '🔥 表現超優異，準備好上考場了！';
+  else if (score >= 80) comment = '👏 很穩喔！再複習錯題就能衝 90+';
+  else if (score >= 60) comment = '💪 及格過關！針對錯題加強效果最快';
+  $('res-comment').textContent = comment;
+
+  const wrongItems = session.items.filter(it => it.chosen !== it.correctDisplayIdx);
+  const retryWrongBtn = $('btn-retry-wrong');
+  retryWrongBtn.classList.toggle('btn-disabled', wrongItems.length === 0);
+  retryWrongBtn.textContent = wrongItems.length > 0
+    ? '🔄 重練錯題 (' + wrongItems.length + '題)'
+    : '✅ 本回無錯題';
+
+  // Default filter: wrong if any wrong, else all
+  const defaultFilter = wrongItems.length > 0 ? 'wrong' : 'all';
+  document.querySelectorAll('#res-filter-tabs .filter-tab').forEach(t => {
+    t.classList.toggle('active', t.dataset.rf === defaultFilter);
+  });
+  renderResultReview(defaultFilter);
+}
+
+function renderResultReview(filter) {
+  const list = $('res-review-list');
+  let filtered = session.items.map((it, i) => ({ it, i }));
+  if (filter === 'wrong') filtered = filtered.filter(x => x.it.chosen !== x.it.correctDisplayIdx);
+  else if (filter === 'bookmarked') filtered = filtered.filter(x => saved.bookmarkIds.includes(x.it.q.id));
+
+  $('res-review-count').textContent = '顯示 ' + filtered.length + ' 題';
+
+  if (filtered.length === 0) {
+    list.innerHTML = '<div class="card" style="text-align:center;color:var(--text-3);padding:26px;">此分類沒有題目 🎉</div>';
+    return;
+  }
+
+  list.innerHTML = filtered.map(({ it, i }) => {
+    const q = it.q;
+    const isOk = it.chosen === it.correctDisplayIdx;
+    const isStar = saved.bookmarkIds.includes(q.id);
+    const statusText = it.chosen === null
+      ? '<span class="tag wrong-tag">未作答</span>'
+      : isOk
+        ? '<span class="tag" style="background:var(--correct-bg);color:var(--correct);">✓ 答對</span>'
+        : '<span class="tag wrong-tag">✕ 答錯</span>';
+
+    const optsHtml = it.optOrder.map((origIdx, dispIdx) => {
+      let cls = 'review-opt';
+      if (dispIdx === it.correctDisplayIdx) cls += ' is-correct';
+      else if (dispIdx === it.chosen) cls += ' is-user-wrong';
+      return '<div class="' + cls + '">(' + LETTERS[dispIdx] + ') ' + q.opts[origIdx] + '</div>';
+    }).join('');
+
+    return '<div class="review-card ' + (isOk ? 'ok' : 'bad') + '">' +
+      '<div class="q-meta">' +
+        '<div class="q-tags">' +
+          '<span class="tag muted">#' + (i + 1) + '</span>' +
+          '<span class="tag">' + q.year + '年 第' + q.num + '題</span>' +
+          statusText +
+        '</div>' +
+        '<button class="icon-btn ' + (isStar ? 'active-star' : '') + '" data-toggle-star="' + q.id + '" style="height:30px;min-width:30px;padding:0 8px;">' + (isStar ? '★' : '☆') + '</button>' +
+      '</div>' +
+      '<div class="q-text" style="font-size:calc(15.5px * var(--font-scale));">' + q.q + '</div>' +
+      '<div class="review-opts">' + optsHtml + '</div>' +
+    '</div>';
+  }).join('');
+
+  list.querySelectorAll('[data-toggle-star]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      toggleBookmark(btn.dataset.toggleStar);
+      const activeTab = document.querySelector('#res-filter-tabs .filter-tab.active');
+      renderResultReview(activeTab ? activeTab.dataset.rf : 'all');
+    });
+  });
+}
+
+function toggleBookmark(id) {
+  const idx = saved.bookmarkIds.indexOf(id);
+  if (idx === -1) saved.bookmarkIds.push(id);
+  else saved.bookmarkIds.splice(idx, 1);
+  persist();
+}
+
+// Question Grid Modal
+function openGridModal() {
+  if (!session) return;
+  const legend = $('grid-legend');
+  if (session.mode === 'instant') {
+    legend.innerHTML =
+      '<span><i class="legend-dot" style="background:var(--correct)"></i>答對</span>' +
+      '<span><i class="legend-dot" style="background:var(--wrong)"></i>答錯</span>' +
+      '<span><i class="legend-dot" style="background:var(--surface-2);border:1px solid var(--border)"></i>未答</span>';
+  } else {
+    legend.innerHTML =
+      '<span><i class="legend-dot" style="background:var(--primary)"></i>已作答</span>' +
+      '<span><i class="legend-dot" style="background:var(--surface-2);border:1px solid var(--border)"></i>未作答</span>';
+  }
+
+  const grid = $('q-grid');
+  grid.innerHTML = session.items.map((it, i) => {
+    let cls = 'q-dot';
+    if (i === session.idx) cls += ' current';
+    if (it.chosen !== null) {
+      if (session.mode === 'instant') {
+        cls += (it.chosen === it.correctDisplayIdx) ? ' ok' : ' bad';
+      } else {
+        cls += ' answered';
+      }
+    }
+    const star = saved.bookmarkIds.includes(it.q.id) ? '<span class="star-mini">⭐</span>' : '';
+    return '<button class="' + cls + '" data-jump="' + i + '">' + (i + 1) + star + '</button>';
+  }).join('');
+
+  grid.querySelectorAll('[data-jump]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      session.idx = Number(btn.dataset.jump);
+      closeGridModal();
+      renderQuestion();
+    });
+  });
+
+  $('grid-modal').classList.add('open');
+}
+function closeGridModal() {
+  $('grid-modal').classList.remove('open');
+}
+
+// Browse & Search Screen
+function renderBrowse() {
+  const kw = $('browse-search').value.trim().toLowerCase();
+  let items = QUESTIONS.slice();
+  if (browseYearFilter === 'wrong') items = items.filter(q => saved.wrongIds.includes(q.id));
+  else if (browseYearFilter === 'star') items = items.filter(q => saved.bookmarkIds.includes(q.id));
+  else if (browseYearFilter !== 'all') items = items.filter(q => String(q.year) === browseYearFilter);
+
+  if (kw) {
+    items = items.filter(q => {
+      const plain = (q.q + ' ' + q.opts.join(' ')).replace(/<[^>]+>/g, '').toLowerCase();
+      return plain.includes(kw) || (q.year + '年第' + q.num + '題').includes(kw);
+    });
+  }
+
+  $('browse-count').textContent = '顯示 ' + items.length + ' 題';
+  $('btn-toggle-ans').textContent = browseShowAns ? '👁 隱藏答案' : '👁 顯示答案';
+
+  const container = $('browse-list');
+  if (items.length === 0) {
+    container.innerHTML = '<div class="card" style="text-align:center;color:var(--text-3);padding:26px;">找不到符合條件的題目</div>';
+    return;
+  }
+
+  container.innerHTML = items.map(q => {
+    const isStar = saved.bookmarkIds.includes(q.id);
+    const isWrong = saved.wrongIds.includes(q.id);
+    const optsHtml = q.opts.map((txt, idx) => {
+      const isAns = browseShowAns && idx === q.ans;
+      return '<div class="review-opt' + (isAns ? ' is-correct' : '') + '">(' + LETTERS[idx] + ') ' + txt + '</div>';
+    }).join('');
+    return '<div class="review-card">' +
+      '<div class="q-meta">' +
+        '<div class="q-tags">' +
+          '<span class="tag">' + q.year + '年 第' + q.num + '題</span>' +
+          (browseShowAns ? '<span class="tag" style="background:var(--correct-bg);color:var(--correct);">答案 ' + LETTERS[q.ans] + '</span>' : '') +
+          (isWrong ? '<span class="tag wrong-tag">錯題本</span>' : '') +
+        '</div>' +
+        '<button class="icon-btn ' + (isStar ? 'active-star' : '') + '" data-bstar="' + q.id + '" style="height:30px;min-width:30px;padding:0 8px;">' + (isStar ? '★' : '☆') + '</button>' +
+      '</div>' +
+      '<div class="q-text" style="font-size:calc(15.5px * var(--font-scale));">' + q.q + '</div>' +
+      '<div class="review-opts">' + optsHtml + '</div>' +
+    '</div>';
+  }).join('');
+
+  container.querySelectorAll('[data-bstar]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      toggleBookmark(btn.dataset.bstar);
+      renderBrowse();
+    });
+  });
+}
+
+// Event Bindings
+$('btn-theme').addEventListener('click', () => {
+  saved.theme = saved.theme === 'dark' ? 'light' : 'dark';
+  persist();
+  applyAppearance();
+});
+
+$('btn-font').addEventListener('click', () => {
+  saved.fontStep = (saved.fontStep + 1) % 3;
+  persist();
+  applyAppearance();
+});
+
+$('btn-reset-stats').addEventListener('click', () => {
+  if (!confirm('確定要清除所有作答統計、最高分紀錄與錯題本嗎？（收藏題目會保留）')) return;
+  saved.totalAnswered = 0;
+  saved.totalCorrect = 0;
+  saved.wrongIds = [];
+  saved.bestScores = {};
+  persist();
+  renderHome();
+});
+
+document.querySelectorAll('.seg-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    saved.mode = btn.dataset.mode;
+    persist();
+    renderHome();
+  });
+});
+
+$('toggle-shuffle-q').addEventListener('click', () => { saved.shuffleQ = !saved.shuffleQ; persist(); renderHome(); });
+$('toggle-shuffle-opt').addEventListener('click', () => { saved.shuffleOpt = !saved.shuffleOpt; persist(); renderHome(); });
+$('toggle-auto-next').addEventListener('click', () => { saved.autoNext = !saved.autoNext; persist(); renderHome(); });
+
+document.querySelectorAll('#random-year-pills .year-pill').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const y = Number(btn.dataset.year);
+    if (selectedRandomYears.has(y)) {
+      if (selectedRandomYears.size === 1) return; // keep at least 1 year
+      selectedRandomYears.delete(y);
+      btn.classList.remove('selected');
+    } else {
+      selectedRandomYears.add(y);
+      btn.classList.add('selected');
+    }
+    updateRandomPoolUI();
+  });
+});
+
+document.querySelectorAll('[data-rcount]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    startQuiz({
+      type: 'random',
+      years: Array.from(selectedRandomYears),
+      count: Number(btn.dataset.rcount)
+    });
+  });
+});
+
+$('btn-wrong-practice').addEventListener('click', () => startQuiz({ type: 'wrong' }));
+$('btn-bookmark-practice').addEventListener('click', () => startQuiz({ type: 'bookmark' }));
+
+$('btn-open-browse').addEventListener('click', () => {
+  showScreen('browse');
+  renderBrowse();
+});
+$('btn-browse-back').addEventListener('click', () => {
+  showScreen('home');
+  renderHome();
+});
+$('btn-toggle-ans').addEventListener('click', () => {
+  browseShowAns = !browseShowAns;
+  renderBrowse();
+});
+$('browse-search').addEventListener('input', renderBrowse);
+document.querySelectorAll('#browse-year-tabs .filter-tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    browseYearFilter = btn.dataset.by;
+    document.querySelectorAll('#browse-year-tabs .filter-tab').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+    renderBrowse();
+  });
+});
+
+// Quiz controls
+$('btn-quit-quiz').addEventListener('click', () => {
+  if (session && !session.finished && !confirm('確定要離開目前練習返回首頁嗎？')) return;
+  stopTimer();
+  session = null;
+  showScreen('home');
+  renderHome();
+});
+
+$('btn-star-q').addEventListener('click', () => {
+  if (!session) return;
+  toggleBookmark(session.items[session.idx].q.id);
+  updateQuizHeader();
+});
+
+$('btn-open-grid').addEventListener('click', openGridModal);
+$('btn-close-grid').addEventListener('click', closeGridModal);
+$('grid-modal').addEventListener('click', (e) => {
+  if (e.target === $('grid-modal')) closeGridModal();
+});
+
+$('btn-prev').addEventListener('click', () => {
+  if (session && session.idx > 0) {
+    session.idx--;
+    renderQuestion();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+});
+
+$('btn-next').addEventListener('click', () => {
+  if (!session) return;
+  if (session.idx < session.items.length - 1) {
+    session.idx++;
+    renderQuestion();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  } else {
+    finishQuiz();
+  }
+});
+
+$('btn-finish').addEventListener('click', finishQuiz);
+
+// Result controls
+$('btn-res-home').addEventListener('click', () => {
+  showScreen('home');
+  renderHome();
+});
+$('btn-retry-same').addEventListener('click', () => {
+  if (lastLaunchConfig) startQuiz(lastLaunchConfig);
+});
+$('btn-retry-wrong').addEventListener('click', () => {
+  if (!session) return;
+  const ids = session.items.filter(it => it.chosen !== it.correctDisplayIdx).map(it => it.q.id);
+  if (ids.length > 0) startQuiz({ type: 'customIds', ids });
+});
+document.querySelectorAll('#res-filter-tabs .filter-tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#res-filter-tabs .filter-tab').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+    renderResultReview(btn.dataset.rf);
+  });
+});
+
+// Touch swipe navigation on mobile
+let touchStartX = 0, touchStartY = 0;
+const swipeArea = $('quiz-swipe-area');
+swipeArea.addEventListener('touchstart', (e) => {
+  if (e.touches.length !== 1) return;
+  touchStartX = e.touches[0].clientX;
+  touchStartY = e.touches[0].clientY;
+}, { passive: true });
+swipeArea.addEventListener('touchend', (e) => {
+  if (!session || session.finished || e.changedTouches.length !== 1) return;
+  const dx = e.changedTouches[0].clientX - touchStartX;
+  const dy = e.changedTouches[0].clientY - touchStartY;
+  if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.6) {
+    if (dx < 0 && session.idx < session.items.length - 1) {
+      session.idx++;
+      renderQuestion();
+    } else if (dx > 0 && session.idx > 0) {
+      session.idx--;
+      renderQuestion();
+    }
+  }
+}, { passive: true });
+
+// Keyboard shortcuts (desktop convenience)
+document.addEventListener('keydown', (e) => {
+  if (!$('screen-quiz').classList.contains('active') || !session || $('grid-modal').classList.contains('open')) return;
+  const key = e.key.toLowerCase();
+  if (key === 'arrowleft' && session.idx > 0) { session.idx--; renderQuestion(); }
+  else if (key === 'arrowright') {
+    if (session.idx < session.items.length - 1) { session.idx++; renderQuestion(); }
+  } else {
+    const map = { '1': 0, '2': 1, '3': 2, '4': 3, 'a': 0, 'b': 1, 'c': 2, 'd': 3 };
+    if (map[key] !== undefined) {
+      const item = session.items[session.idx];
+      if (!(session.mode === 'instant' && item.chosen !== null)) {
+        selectOption(map[key]);
+      }
+    }
+  }
+});
+
+// Init
+applyAppearance();
+renderHome();
+</script>
+</body>
+</html>
